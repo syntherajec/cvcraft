@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="CVcraft.ai">
+<meta name="theme-color" content="#0f172a">
+<title>CVcraft.ai — Buat CV Profesional dengan AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+:root {
+  --blue:#1a56db; --blue-dark:#1040b0; --blue-light:#eff4ff; --blue-mid:#3b82f6;
+  --indigo:#4338ca; --violet:#7c3aed;
+  --green:#059669; --green-light:#ecfdf5;
+  --amber:#d97706; --amber-light:#fffbeb;
+  --red:#e02424; --red-light:#fef2f2;
+  --g50:#f9fafb; --g100:#f3f4f6; --g200:#e5e7eb; --g300:#d1d5db;
+  --g400:#9ca3af; --g500:#6b7280; --g700:#374151; --g900:#111827;
+  --navy:#0f172a; --navy-mid:#1e293b; --navy-light:#334155;
+  --font:'Plus Jakarta Sans',sans-serif;
+  --mono:'DM Mono',monospace;
+  --r:14px; --rs:10px;
+  --sh:0 1px 3px rgba(0,0,0,.08),0 1px 2px rgba(0,0,0,.06);
+  --shm:0 4px 16px rgba(0,0,0,.1),0 2px 4px rgba(0,0,0,.06);
+  --shl:0 8px 32px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:#f0f4ff;color:var(--g900);font-size:15px;line-height:1.6;min-height:100vh}
+*{-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{-webkit-appearance:none;appearance:none}
+input,textarea,select{font-size:16px !important}
+
+/* ═══ SCREENS WRAPPER ═══ */
+#lockScreen{display:none;min-height:100vh;background:linear-gradient(135deg,#0f172a 0%,#1e1b4b 50%,#0f172a 100%);position:relative;overflow:hidden}
+#lockScreen::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(99,102,241,.15) 0%,transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(26,86,219,.12) 0%,transparent 60%)}
+#adminScreen{display:none;min-height:100vh;background:var(--g50);padding:24px 16px 60px}
+#mainApp{display:none}
+
+/* ═══ LOCK SCREEN ═══ */
+.lock-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px}
+.lock-card{background:rgba(255,255,255,.04);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:40px 32px;max-width:400px;width:100%;text-align:center;box-shadow:0 24px 64px rgba(0,0,0,.4)}
+.lock-logo{width:64px;height:64px;background:linear-gradient(135deg,var(--blue),var(--violet));border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;box-shadow:0 8px 24px rgba(26,86,219,.4)}
+.lock-logo svg{width:30px;height:30px;fill:white}
+.lock-brand{font-size:26px;font-weight:900;color:white;letter-spacing:-.5px;margin-bottom:4px}
+.lock-brand span{color:#818cf8}
+.lock-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:32px;line-height:1.6}
+.lock-input{width:100%;font-family:var(--mono);font-size:20px;font-weight:500;text-align:center;letter-spacing:.2em;color:white;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.15);border-radius:12px;padding:16px;outline:none;text-transform:uppercase;margin-bottom:12px;transition:all .2s}
+.lock-input:focus{border-color:rgba(99,102,241,.6);background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(99,102,241,.2)}
+.lock-input::placeholder{color:rgba(255,255,255,.25);letter-spacing:.05em;font-size:14px}
+.lock-err{font-size:12px;color:#fca5a5;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.2);border-radius:8px;padding:8px 12px;margin-bottom:12px;display:none}
+.lock-btn{width:100%;padding:15px;font-family:var(--font);font-size:14px;font-weight:700;background:linear-gradient(135deg,var(--blue),var(--indigo));color:white;border:none;border-radius:12px;cursor:pointer;transition:all .2s;letter-spacing:.01em}
+.lock-btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(26,86,219,.4)}
+.lock-btn:active{transform:none}
+.lock-hint{font-size:11px;color:rgba(255,255,255,.3);margin-top:16px;line-height:1.7}
+.lock-divider{margin:24px 0;border:none;border-top:1px solid rgba(255,255,255,.08);position:relative}
+.lock-divider-txt{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:11px;color:rgba(255,255,255,.3);background:#161a2e;padding:0 10px;white-space:nowrap}
+.lock-admin-row{display:flex;gap:8px;align-items:stretch}
+.lock-admin-input{flex:1;font-family:var(--mono);font-size:13px;letter-spacing:.05em;color:white;background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;padding:11px 14px;outline:none;transition:all .2s}
+.lock-admin-input:focus{border-color:rgba(99,102,241,.5);background:rgba(255,255,255,.1)}
+.lock-admin-input::placeholder{color:rgba(255,255,255,.2);font-size:12px}
+.lock-admin-btn{padding:11px 16px;font-family:var(--font);font-size:13px;font-weight:600;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:1.5px solid rgba(255,255,255,.12);border-radius:10px;cursor:pointer;transition:all .2s;white-space:nowrap}
+.lock-admin-btn:hover{background:rgba(255,255,255,.15);color:white}
+.lock-admin-err{font-size:11px;color:#fca5a5;margin-top:6px;display:none}
+
+/* ═══ MAIN APP ═══ */
+.app{max-width:680px;margin:0 auto;padding:0 16px 80px}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 0 22px;margin-bottom:28px;border-bottom:1px solid var(--g200)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-mark{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--violet));border-radius:10px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(26,86,219,.3)}
+.logo-mark svg{width:18px;height:18px;fill:white}
+.logo-name{font-size:18px;font-weight:900;color:var(--g900);letter-spacing:-.4px}
+.logo-name span{color:var(--blue)}
+.badge-live{font-size:11px;font-weight:700;background:#fee2e2;color:var(--red);padding:4px 10px;border-radius:20px;letter-spacing:.02em;animation:pulse-badge 2s ease-in-out infinite}
+@keyframes pulse-badge{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* ═══ PROGRESS ═══ */
+.progress-wrap{margin-bottom:24px}
+.psteps{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.pstep{flex:1;height:5px;border-radius:3px;background:var(--g200);transition:background .3s}
+.pstep.done{background:linear-gradient(90deg,var(--blue),var(--blue-mid))}.pstep.active{background:var(--blue-mid)}
+.p-label{font-size:12px;color:var(--g500);font-weight:500}
+
+/* ═══ CARDS ═══ */
+.card{background:white;border:1px solid var(--g200);border-radius:var(--r);padding:22px;margin-bottom:16px;box-shadow:var(--sh)}
+.card-title{font-size:11px;font-weight:800;color:var(--g500);text-transform:uppercase;letter-spacing:.08em;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.card-title::after{content:'';flex:1;height:1px;background:var(--g100)}
+
+/* ═══ FORMS ═══ */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld.span2{grid-column:1/-1}
+.fld label{font-size:12px;font-weight:700;color:var(--g700)}
+.fld input,.fld textarea{font-family:var(--font);font-size:15px;color:var(--g900);background:var(--g50);border:1.5px solid var(--g200);border-radius:var(--rs);padding:10px 13px;transition:all .15s;outline:none}
+.fld input:focus,.fld textarea:focus{border-color:var(--blue-mid);background:white;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.fld textarea{resize:vertical;min-height:80px}
+.entry-block{border:1.5px solid var(--g200);border-radius:var(--rs);padding:16px;margin-bottom:12px;position:relative;background:white}
+.entry-rm{position:absolute;top:12px;right:12px;background:none;border:none;cursor:pointer;font-size:11px;color:var(--g400);padding:3px 8px;border-radius:6px;font-family:var(--font);transition:all .15s;font-weight:600}
+.entry-rm:hover{background:var(--red-light);color:var(--red)}
+.add-btn{width:100%;padding:10px;font-size:13px;font-weight:600;border:1.5px dashed var(--g300);border-radius:var(--rs);background:none;cursor:pointer;color:var(--g500);font-family:var(--font);margin-bottom:16px;transition:all .15s}
+.add-btn:hover{border-color:var(--blue-mid);color:var(--blue);background:var(--blue-light)}
+.skill-row{display:flex;gap:8px;margin-bottom:10px}
+.skill-row input{flex:1;font-family:var(--font);font-size:15px;color:var(--g900);background:var(--g50);border:1.5px solid var(--g200);border-radius:var(--rs);padding:10px 13px;outline:none;transition:all .15s}
+.skill-row input:focus{border-color:var(--blue-mid);background:white}
+.tags-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.tag{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;background:var(--blue-light);color:var(--blue);padding:5px 11px;border-radius:20px;border:1px solid rgba(26,86,219,.15)}
+.tag button{background:none;border:none;cursor:pointer;font-size:12px;color:var(--blue);padding:0;line-height:1;opacity:.6}
+.tag button:hover{opacity:1}
+
+/* ═══ BUTTONS ═══ */
+.btn{font-family:var(--font);font-size:14px;font-weight:700;padding:12px 22px;border-radius:var(--rs);border:none;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn-p{background:linear-gradient(135deg,var(--blue),var(--indigo));color:white;box-shadow:0 3px 10px rgba(26,86,219,.25)}
+.btn-p:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(26,86,219,.35)}
+.btn-p:active{transform:none}
+.btn-p:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-s{background:white;color:var(--g700);border:1.5px solid var(--g200)}
+.btn-s:hover{background:var(--g50);border-color:var(--g300)}
+.btn-sm{padding:8px 15px;font-size:12px}
+.btn-full{width:100%}
+.btn-icon{width:18px;height:18px;flex-shrink:0}
+.nav-row{display:flex;justify-content:space-between;align-items:center;padding-top:18px;margin-top:8px;border-top:1px solid var(--g100)}
+
+/* ═══ DATE PICKER ═══ */
+.dp-wrap{position:relative}
+.dp-input{width:100%;font-family:var(--font);font-size:15px;color:var(--g900);background:var(--g50);border:1.5px solid var(--g200);border-radius:var(--rs);padding:10px 13px;cursor:pointer;outline:none;transition:all .15s;text-align:left;display:block}
+.dp-input:focus,.dp-input.open{border-color:var(--blue-mid);background:white;box-shadow:0 0 0 3px rgba(59,130,246,.12)}
+.dp-placeholder{color:var(--g400)}
+.dp-value{color:var(--g900);font-weight:600}
+.dp-dropdown{position:absolute;top:calc(100% + 6px);left:0;z-index:9999;background:white;border:1.5px solid var(--g200);border-radius:var(--r);box-shadow:0 8px 32px rgba(0,0,0,.14);min-width:240px;overflow:hidden;animation:dp-in .15s ease}
+@keyframes dp-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.dp-header{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--g100);background:var(--g50)}
+.dp-header-label{font-size:12px;font-weight:700;color:var(--g700)}
+.dp-nav{background:none;border:none;cursor:pointer;width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:var(--g500);font-size:16px;line-height:1}
+.dp-nav:hover{background:var(--g100);color:var(--g900)}
+.dp-months{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px}
+.dp-month{font-size:12px;font-weight:500;padding:8px 4px;border-radius:7px;border:none;background:none;cursor:pointer;color:var(--g700);text-align:center;transition:all .1s;font-family:var(--font)}
+.dp-month:hover{background:var(--blue-light);color:var(--blue)}
+.dp-month.sel{background:var(--blue);color:white;font-weight:700}
+.dp-month.now{border:1.5px solid var(--blue-mid);color:var(--blue)}
+.dp-years{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:10px}
+.dp-year{font-size:12px;font-weight:500;padding:8px 4px;border-radius:7px;border:none;background:none;cursor:pointer;color:var(--g700);text-align:center;transition:all .1s;font-family:var(--font)}
+.dp-year:hover{background:var(--blue-light);color:var(--blue)}
+.dp-year.sel{background:var(--blue);color:white;font-weight:700}
+.dp-year.now{border:1.5px solid var(--blue-mid);color:var(--blue)}
+.dp-footer{padding:8px 10px;border-top:1px solid var(--g100);display:flex;gap:6px}
+.dp-sekarang{flex:1;font-size:12px;font-weight:600;padding:8px;border-radius:7px;border:1px solid var(--g200);background:white;cursor:pointer;font-family:var(--font);color:var(--g700);transition:all .1s}
+.dp-sekarang:hover{background:var(--g50)}
+.dp-clear{font-size:12px;font-weight:600;padding:8px 12px;border-radius:7px;border:1px solid #fecaca;background:#fff5f5;cursor:pointer;font-family:var(--font);color:var(--red);white-space:nowrap}
+
+/* ═══ PAGE SYSTEM ═══ */
+.page{display:none}
+.page.active{display:block;animation:fadein .22s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ═══ HERO PAGE ═══ */
+.hero-section{background:linear-gradient(150deg,#0f172a 0%,#1e1b4b 60%,#0f172a 100%);border-radius:20px;padding:52px 28px 44px;margin-bottom:20px;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(15,23,42,.3)}
+.hero-section::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 10%,rgba(99,102,241,.2) 0%,transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(26,86,219,.15) 0%,transparent 55%)}
+.hero-dots{position:absolute;top:0;right:0;width:200px;height:200px;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:18px 18px;border-radius:0 20px 0 0}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(99,102,241,.2);border:1px solid rgba(99,102,241,.35);border-radius:20px;padding:5px 14px;font-size:12px;font-weight:700;color:#a5b4fc;margin-bottom:22px;position:relative;z-index:1}
+.hero-badge::before{content:'●';margin-right:2px;font-size:8px;color:#818cf8;animation:pulse-badge 2s ease-in-out infinite}
+.hero-title{font-size:36px;font-weight:900;letter-spacing:-.8px;line-height:1.15;margin-bottom:14px;color:white;position:relative;z-index:1}
+.hero-title .hl{background:linear-gradient(135deg,#818cf8,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-sub{font-size:14px;color:rgba(255,255,255,.55);margin-bottom:32px;line-height:1.7;max-width:440px;position:relative;z-index:1}
+.hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px;position:relative;z-index:1}
+.stat-box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px 10px;text-align:center;backdrop-filter:blur(10px)}
+.stat-num{font-size:24px;font-weight:900;color:white;letter-spacing:-.5px}
+.stat-lbl{font-size:11px;color:rgba(255,255,255,.45);margin-top:3px;font-weight:500}
+.hero-cta{position:relative;z-index:1}
+.hero-cta .btn-p{font-size:15px;padding:16px 28px;border-radius:12px;box-shadow:0 6px 24px rgba(99,102,241,.4);letter-spacing:.01em}
+.hero-cta .btn-p:hover{box-shadow:0 10px 32px rgba(99,102,241,.5)}
+.feats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:0}
+.feat{display:flex;align-items:flex-start;gap:11px;background:white;border:1px solid var(--g200);border-radius:var(--rs);padding:14px;box-shadow:var(--sh);transition:all .2s}
+.feat:hover{border-color:var(--g300);box-shadow:var(--shm);transform:translateY(-1px)}
+.feat-ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.feat-ic svg{width:15px;height:15px}
+.feat-txt{font-size:12px;font-weight:600;color:var(--g700);line-height:1.5}
+
+/* ═══ LOWONGAN GRID ═══ */
+.low-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.low-card{border:1.5px solid var(--g200);border-radius:var(--rs);padding:15px 13px;cursor:pointer;background:white;transition:all .18s;box-shadow:var(--sh)}
+.low-card:hover{border-color:var(--blue-mid);box-shadow:var(--shm);transform:translateY(-1px)}
+.low-card.sel{border-color:var(--blue);background:#f0f5ff;box-shadow:0 0 0 3px rgba(26,86,219,.12),var(--shm)}
+.low-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.low-icon svg{width:18px;height:18px}
+.low-name{font-size:13px;font-weight:800;margin-bottom:3px;color:var(--g900)}
+.low-desc{font-size:11px;color:var(--g500);line-height:1.5}
+.low-badge{display:inline-block;font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:7px}
+
+/* ═══ AI GENERATE ═══ */
+.ai-steps{margin-bottom:16px;border:1px solid var(--g200);border-radius:var(--r);overflow:hidden}
+.ai-step{display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:13px;color:var(--g500);background:white;border-bottom:1px solid var(--g100)}
+.ai-step:last-child{border-bottom:none}
+.ai-step.active{background:#eff6ff;color:var(--g900)}
+.ai-step.done{color:var(--g700);background:#f9fafb}
+.step-ic{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--g300);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--g400);font-family:var(--mono)}
+.step-ic.done{background:var(--green-light);color:var(--green);border-color:#6ee7b7}
+.step-ic.active{background:var(--blue-light);color:var(--blue);border-color:var(--blue-mid)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:13px;height:13px;border:2px solid #bfdbfe;border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite}
+
+/* ═══ CV DOC ═══ */
+.cv-doc{background:white;border:1px solid var(--g200);border-radius:var(--r);overflow:hidden;box-shadow:var(--shm)}
+
+/* ═══ INFO BOX ═══ */
+.info-box{padding:12px 15px;border-radius:var(--rs);font-size:13px;display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}
+.info-box svg{width:16px;height:16px;flex-shrink:0;margin-top:1px}
+.info-blue{background:var(--blue-light);color:#1e40af;border:1px solid #bfdbfe}
+.info-green{background:var(--green-light);color:#065f46;border:1px solid #a7f3d0}
+
+/* ═══ PHOTO ═══ */
+.photo-wrap{display:flex;align-items:center;gap:16px;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--g100)}
+.photo-circle{width:88px;height:88px;border-radius:50%;border:2px dashed var(--g300);background:var(--g50);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;overflow:hidden;transition:all .15s}
+.photo-circle:hover{border-color:var(--blue-mid);background:var(--blue-light)}
+.photo-circle img{width:100%;height:100%;object-fit:cover}
+.photo-circle svg{width:26px;height:26px;stroke:var(--g400);fill:none;stroke-width:1.5}
+.photo-circle span{font-size:10px;color:var(--g400);margin-top:5px;text-align:center;line-height:1.3;padding:0 6px}
+.photo-side{flex:1}
+.photo-side-title{font-size:13px;font-weight:700;color:var(--g700);margin-bottom:3px}
+.photo-side-sub{font-size:11px;color:var(--g400);line-height:1.6;margin-bottom:8px}
+.photo-acts{display:flex;gap:6px}
+.photo-act{font-size:11px;font-weight:600;padding:6px 13px;border-radius:7px;border:1px solid var(--g200);background:white;cursor:pointer;font-family:var(--font);color:var(--g700)}
+.photo-act:hover{background:var(--g50)}
+.photo-act-del{color:var(--red);border-color:#fecaca}
+.photo-act-del:hover{background:var(--red-light)}
+
+/* ═══ FINISH ═══ */
+.finish-hero{text-align:center;padding:40px 24px 32px;background:white;border:1px solid var(--g200);border-radius:var(--r);margin-bottom:16px;box-shadow:var(--sh)}
+.finish-icon{width:64px;height:64px;border-radius:50%;background:var(--green-light);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.finish-icon svg{width:30px;height:30px;stroke:var(--green);fill:none;stroke-width:2.5}
+.finish-title{font-size:24px;font-weight:900;letter-spacing:-.4px;margin-bottom:7px}
+.finish-sub{font-size:13px;color:var(--g500);margin-bottom:24px;line-height:1.6}
+.dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* ═══ ADMIN PANEL ═══ */
+.admin-wrap{max-width:560px;margin:0 auto}
+.admin-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;padding-bottom:18px;border-bottom:2px solid var(--g200)}
+.admin-title{font-size:20px;font-weight:900;letter-spacing:-.4px;color:var(--g900)}
+.admin-title span{color:var(--blue)}
+.admin-badge{font-size:11px;font-weight:700;background:#fef9c3;color:#713f12;padding:4px 12px;border-radius:20px;border:1px solid #fde68a}
+.code-row{display:flex;align-items:center;gap:10px;background:white;border:1px solid var(--g200);border-radius:12px;padding:12px 15px;margin-bottom:8px;box-shadow:var(--sh)}
+.code-val{font-family:var(--mono);font-size:14px;font-weight:600;letter-spacing:.1em;color:var(--blue)}
+.code-name{font-size:12px;color:var(--g500);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.code-active{background:#d1fae5;color:#065f46}
+.code-expired{background:var(--g100);color:var(--g500)}
+.code-acts{display:flex;gap:6px;flex-shrink:0}
+.code-act-btn{font-size:11px;font-weight:600;padding:5px 11px;border-radius:7px;border:1px solid var(--g200);background:white;cursor:pointer;font-family:var(--font);color:var(--g700)}
+.code-act-btn:hover{background:var(--g50)}
+.code-act-del{color:var(--red);border-color:#fecaca}
+.code-act-del:hover{background:var(--red-light)}
+.gen-form{background:white;border:1px solid var(--g200);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:var(--sh)}
+.gen-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.wa-link-box{background:var(--blue-light);border:1px solid #bfdbfe;border-radius:12px;padding:14px 16px;font-size:12px;color:#1e40af;margin-top:10px;display:none}
+.wa-link-box .link-val{font-family:var(--mono);font-size:13px;font-weight:500;color:var(--blue);word-break:break-all;margin:6px 0 10px;background:white;padding:8px 10px;border-radius:8px;border:1px solid #bfdbfe}
+.admin-card{background:white;border:1px solid var(--g200);border-radius:14px;padding:20px;margin-bottom:14px;box-shadow:var(--sh)}
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:500px){
+  .form-grid{grid-template-columns:1fr}
+  .hero-title{font-size:26px}
+  .dl-grid{grid-template-columns:1fr}
+  .nav-row{flex-direction:column-reverse;gap:10px}
+  .nav-row .btn{width:100%}
+  .photo-wrap{flex-direction:column;align-items:center;text-align:center}
+  .hero-section{padding:36px 20px 32px}
+  .hero-stats{gap:8px}
+  .stat-num{font-size:20px}
+  .lock-card{padding:32px 20px;border-radius:0;border:none;background:transparent;backdrop-filter:none}
+  .lock-inner{align-items:flex-start;padding-top:40px}
+  .gen-row{grid-template-columns:1fr}
+  .admin-wrap{padding:0}
+}
+.app{padding-bottom:max(80px,env(safe-area-inset-bottom))}
+#lockScreen{padding-bottom:env(safe-area-inset-bottom)}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     LOCK SCREEN — tampil saat tidak ada hash valid
+═══════════════════════════════════════════ -->
+<div id="lockScreen">
+  <div class="lock-inner">
+    <div class="lock-card">
+      <div class="lock-logo">
+        <svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4M12 3L4 7v5c0 5.25 3.5 10.14 8 11.35C16.5 22.14 20 17.25 20 12V7l-8-4z"/></svg>
+      </div>
+      <div class="lock-brand">CV<span>craft</span>.ai</div>
+      <div class="lock-sub">Masukkan kode akses yang dikirim via WhatsApp untuk membuka aplikasi</div>
+      <input class="lock-input" id="lockInput" type="text" maxlength="12" placeholder="KODE ANDA"
+        oninput="this.value=this.value.toUpperCase()"
+        onkeydown="if(event.key==='Enter')cekKode()">
+      <div class="lock-err" id="lockErr">Kode tidak valid atau sudah kadaluarsa. Hubungi admin.</div>
+      <button class="lock-btn" onclick="cekKode()">Buka Aplikasi →</button>
+      <div class="lock-hint">Kode dikirim via WhatsApp setelah pembayaran dikonfirmasi.<br>Kode berlaku sesuai masa langganan Anda.</div>
+      <div style="margin-top:24px;position:relative">
+        <hr class="lock-divider">
+        <span class="lock-divider-txt">Anda admin?</span>
+      </div>
+      <div style="margin-top:24px">
+        <div class="lock-admin-row">
+          <input type="password" id="adminPassInput" class="lock-admin-input" placeholder="Password admin"
+            onkeydown="if(event.key==='Enter')masukAdmin()">
+          <button class="lock-admin-btn" onclick="masukAdmin()">Masuk</button>
+        </div>
+        <div class="lock-admin-err" id="adminLoginErr">Password salah.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     ADMIN PANEL
+═══════════════════════════════════════════ -->
+<div id="adminScreen">
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <div>
+        <div class="admin-title">Panel <span>Admin</span></div>
+        <div style="font-size:12px;color:var(--g500);margin-top:2px">Kelola kode akses pembeli CVcraft.ai</div>
+      </div>
+      <div class="admin-badge">⚙ ADMIN</div>
+    </div>
+
+    <div class="gen-form">
+      <div style="font-size:13px;font-weight:800;color:var(--g900);margin-bottom:14px;display:flex;align-items:center;gap:8px">
+        <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M10 4v12M4 10h12"/></svg>
+        Generate Kode Baru
+      </div>
+      <div class="gen-row">
+        <div class="fld">
+          <label>Nama pembeli</label>
+          <input type="text" id="adNama" placeholder="Contoh: Budi Santoso" style="font-size:14px !important;padding:9px 12px">
+        </div>
+        <div class="fld">
+          <label>Masa aktif</label>
+          <select id="adDurasi" style="font-family:var(--font);font-size:14px;color:var(--g900);background:var(--g50);border:1.5px solid var(--g200);border-radius:var(--rs);padding:9px 12px;outline:none;cursor:pointer">
+            <option value="30">1 bulan</option>
+            <option value="90">3 bulan</option>
+            <option value="180">6 bulan</option>
+            <option value="365" selected>1 tahun</option>
+            <option value="9999">Selamanya</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-p btn-full" onclick="generateKode()">Generate Kode &amp; Link</button>
+      <div class="wa-link-box" id="waLinkBox">
+        <div style="font-weight:800;margin-bottom:6px;font-size:13px">🔗 Link siap kirim via WA:</div>
+        <div class="link-val" id="waLinkVal"></div>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px">Pesan WhatsApp:</div>
+        <div style="background:white;border-radius:9px;padding:12px;font-size:12px;color:var(--g700);line-height:1.8;white-space:pre-wrap;border:1px solid #bfdbfe" id="waMsg"></div>
+        <div style="display:flex;gap:8px;margin-top:12px">
+          <button class="btn btn-p btn-sm" style="flex:1" onclick="salinLink()">Salin Link</button>
+          <button class="btn btn-s btn-sm" style="flex:1" onclick="bukaWA()">Buka WhatsApp</button>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:13px;font-weight:800;color:var(--g900);margin-bottom:10px;display:flex;align-items:center;gap:6px">
+      <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="var(--g500)" stroke-width="2"><rect x="2" y="4" width="16" height="14" rx="2"/><path d="M6 4V2M14 4V2M2 9h16"/></svg>
+      Kode Aktif (<span id="jmlKode">0</span>)
+    </div>
+    <div id="kodeList"><div style="text-align:center;padding:24px;font-size:13px;color:var(--g400);background:white;border-radius:12px;border:1px dashed var(--g200)">Belum ada kode. Generate kode di atas.</div></div>
+
+    <div style="margin-top:20px">
+      <div class="admin-card">
+        <div style="font-size:13px;font-weight:800;color:var(--g900);margin-bottom:4px">Ganti Password Admin</div>
+        <div style="font-size:12px;color:var(--g400);margin-bottom:12px">Password ini digunakan untuk masuk panel admin</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+          <input type="password" id="inputPassLama" placeholder="Password lama" style="font-family:var(--font);font-size:14px;color:var(--g900);background:var(--g50);border:1.5px solid var(--g200);border-radius:var(--rs);padding:9px 12px;outline:none">
+          <input type="password" id="inputPassBaru" placeholder="Password baru (min. 6 karakter)" style="font-family:var(--font);font-size:14px;color:var(--g900);background:var(--g50);border:1.5px solid var(--g200);border-radius:var(--rs);padding:9px 12px;outline:none">
+          <input type="password" id="inputPassConfirm" placeholder="Ulangi password baru" style="font-family:var(--font);font-size:14px;color:var(--g900);background:var(--g50);border:1.5px solid var(--g200);border-radius:var(--rs);padding:9px 12px;outline:none">
+        </div>
+        <div id="passStatus" style="font-size:12px;margin-bottom:10px;display:none"></div>
+        <button class="btn btn-p btn-full" onclick="gantiPassword()">Ganti Password</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:8px">
+      <button class="btn btn-s btn-sm" onclick="keluarAdmin()">← Keluar Admin</button>
+      <button class="btn btn-s btn-sm" style="color:var(--red);border-color:#fecaca" onclick="hapusSemua()">Hapus Semua Kode</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APPLICATION
+═══════════════════════════════════════════ -->
+<div id="mainApp">
+<div class="app">
+
+<div class="topbar">
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24" fill="white"><path d="M9 12l2 2 4-4M12 3L4 7v5c0 5.25 3.5 10.14 8 11.35C16.5 22.14 20 17.25 20 12V7l-8-4z"/></svg></div>
+    <div class="logo-name">CV<span>craft</span>.ai</div>
+  </div>
+  <div class="badge-live">● LIVE</div>
+</div>
+
+<!-- ═══ PAGE 0: HERO ═══ -->
+<div id="p0" class="page active">
+  <div class="hero-section">
+    <div class="hero-dots"></div>
+    <div class="hero-badge">CV Builder Profesional</div>
+    <div class="hero-title">CV <span class="hl">Profesional</span><br>dalam 3 Menit</div>
+    <div class="hero-sub">Sistem kami menyesuaikan CV untuk CPNS, BUMN, Swasta, Startup, dan Luar Negeri — otomatis, hasilnya selalu unik dan berbeda setiap kali.</div>
+    <div class="hero-stats">
+      <div class="stat-box">
+        <div class="stat-num">12rb+</div>
+        <div class="stat-lbl">CV dibuat</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">94%</div>
+        <div class="stat-lbl">Lolos seleksi</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">4.9★</div>
+        <div class="stat-lbl">Rating user</div>
+      </div>
+    </div>
+    <div class="hero-cta">
+      <button class="btn btn-p btn-full" onclick="goPage('p1')">
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="white" stroke-width="2.5"><path d="M10 4v12M4 10h12"/></svg>
+        Buat CV Sekarang
+      </button>
+    </div>
+  </div>
+
+  <div class="feats">
+    <div class="feat">
+      <div class="feat-ic" style="background:#eff4ff"><svg viewBox="0 0 20 20" fill="none" stroke="#1a56db" stroke-width="1.5"><rect x="4" y="3" width="12" height="14" rx="2"/><path d="M7 7h6M7 10h4"/></svg></div>
+      <div class="feat-txt">6 jenis lowongan, gaya bahasa otomatis disesuaikan</div>
+    </div>
+    <div class="feat">
+      <div class="feat-ic" style="background:#ecfdf5"><svg viewBox="0 0 20 20" fill="none" stroke="#059669" stroke-width="1.5"><path d="M10 3l1.5 3.5L15 8l-3.5 1.5L10 13l-1.5-3.5L5 8l3.5-1.5z"/></svg></div>
+      <div class="feat-txt">Setiap generate hasilnya unik — tidak pernah sama</div>
+    </div>
+    <div class="feat">
+      <div class="feat-ic" style="background:#fffbeb"><svg viewBox="0 0 20 20" fill="none" stroke="#d97706" stroke-width="1.5"><path d="M4 16l4-4 3 3 5-6"/></svg></div>
+      <div class="feat-txt">Bahasa diperkuat otomatis, menonjolkan pencapaian nyata</div>
+    </div>
+    <div class="feat">
+      <div class="feat-ic" style="background:#fdf4ff"><svg viewBox="0 0 20 20" fill="none" stroke="#7c3aed" stroke-width="1.5"><path d="M4 14v2a2 2 0 002 2h8a2 2 0 002-2v-2M10 3v9M6 9l4 4 4-4"/></svg></div>
+      <div class="feat-txt">Download PDF langsung, siap kirim ke rekruter</div>
+    </div>
+    <div class="feat">
+      <div class="feat-ic" style="background:#fff0f0"><svg viewBox="0 0 20 20" fill="none" stroke="#e02424" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 6v4l3 3"/></svg></div>
+      <div class="feat-txt">Proses cepat, hanya 3 menit sudah jadi CV terbaik</div>
+    </div>
+    <div class="feat">
+      <div class="feat-ic" style="background:#f0f9ff"><svg viewBox="0 0 20 20" fill="none" stroke="#0369a1" stroke-width="1.5"><path d="M9 12l2 2 4-4M3 12a7 7 0 1014 0 7 7 0 00-14 0"/></svg></div>
+      <div class="feat-txt">ATS-friendly, dioptimalkan untuk sistem rekrutmen modern</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 1: FORM DATA ═══ -->
+<div id="p1" class="page">
+  <div class="progress-wrap">
+    <div class="psteps"><div class="pstep active"></div><div class="pstep"></div><div class="pstep"></div><div class="pstep"></div></div>
+    <div class="p-label">Langkah 1 dari 4 — Isi data diri</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Informasi kontak</div>
+    <div class="photo-wrap">
+      <div class="photo-circle" onclick="document.getElementById('photoInput').click()" id="photoCircle">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Upload Foto</span>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(this)">
+      <div class="photo-side">
+        <div class="photo-side-title">Foto Profil</div>
+        <div class="photo-side-sub">Format JPG / PNG · Pas foto formal 3×4 dengan latar polos · Maks 5MB</div>
+        <div class="photo-acts">
+          <button class="photo-act" onclick="document.getElementById('photoInput').click()">Pilih Foto</button>
+          <button class="photo-act photo-act-del" id="photoDelBtn" onclick="hapusFoto()" style="display:none">Hapus</button>
+        </div>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="fld"><label>Nama lengkap *</label><input type="text" id="f_nama" placeholder="Nama lengkap Anda"></div>
+      <div class="fld"><label>Posisi yang dilamar *</label><input type="text" id="f_pos" placeholder="Contoh: Analis Keuangan"></div>
+      <div class="fld"><label>Email</label><input type="email" id="f_email" placeholder="email@gmail.com"></div>
+      <div class="fld"><label>No. telepon</label><input type="tel" id="f_telp" placeholder="+62 812..."></div>
+      <div class="fld"><label>Kota domisili</label><input type="text" id="f_kota" placeholder="Jakarta Selatan"></div>
+      <div class="fld"><label>LinkedIn / Portfolio</label><input type="text" id="f_linkedin" placeholder="linkedin.com/in/..."></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Pengalaman kerja</div>
+    <div id="expList">
+      <div class="entry-block">
+        <button class="entry-rm" onclick="rmEntry(this,'expList')">✕ Hapus</button>
+        <div class="form-grid">
+          <div class="fld"><label>Perusahaan</label><input type="text" class="ec" placeholder="PT. ..."></div>
+          <div class="fld"><label>Jabatan</label><input type="text" class="er" placeholder="Jabatan Anda"></div>
+          <div class="fld">
+            <label>Mulai</label>
+            <div class="dp-wrap">
+              <button type="button" class="dp-input es" onclick="openDP(event,this,'bulan-tahun')" data-val="">
+                <span class="dp-placeholder">Pilih bulan &amp; tahun</span>
+              </button>
+            </div>
+          </div>
+          <div class="fld">
+            <label>Selesai</label>
+            <div class="dp-wrap">
+              <button type="button" class="dp-input ee" onclick="openDP(event,this,'bulan-tahun-sekarang')" data-val="">
+                <span class="dp-placeholder">Pilih atau Sekarang</span>
+              </button>
+            </div>
+          </div>
+          <div class="fld span2"><label>Pencapaian &amp; deskripsi</label><textarea class="ed" placeholder="Tugas utama, pencapaian, dan angka terukur..."></textarea></div>
+        </div>
+      </div>
+    </div>
+    <button class="add-btn" onclick="addExp()">+ Tambah pengalaman kerja</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Pendidikan</div>
+    <div id="eduList">
+      <div class="entry-block">
+        <button class="entry-rm" onclick="rmEntry(this,'eduList')">✕ Hapus</button>
+        <div class="form-grid">
+          <div class="fld"><label>Institusi</label><input type="text" class="esd" placeholder="Universitas..."></div>
+          <div class="fld"><label>Jurusan</label><input type="text" class="emd" placeholder="Teknik Informatika"></div>
+          <div class="fld"><label>Gelar</label><input type="text" class="edd" placeholder="S1 / D3 / S2"></div>
+          <div class="fld">
+            <label>Tahun Lulus</label>
+            <div class="dp-wrap">
+              <button type="button" class="dp-input eyd" onclick="openDP(event,this,'tahun-saja')" data-val="">
+                <span class="dp-placeholder">Pilih tahun</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="add-btn" onclick="addEdu()">+ Tambah pendidikan</button>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Keahlian (Skills)</div>
+    <div class="skill-row">
+      <input type="text" id="skIn" placeholder="Ketik skill lalu tekan Enter" onkeydown="if(event.key==='Enter')addSk()">
+      <button class="btn btn-s btn-sm" onclick="addSk()">Tambah</button>
+    </div>
+    <div class="tags-wrap" id="skTags"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Bahasa</div>
+    <div class="skill-row">
+      <input type="text" id="langIn" placeholder="Contoh: Inggris (Profesional)" onkeydown="if(event.key==='Enter')addLang()">
+      <button class="btn btn-s btn-sm" onclick="addLang()">Tambah</button>
+    </div>
+    <div class="tags-wrap" id="langTags"></div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="goPage('p0')">← Kembali</button>
+    <button class="btn btn-p" onclick="goPage('p2')">Pilih Lowongan →</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 2: PILIH LOWONGAN ═══ -->
+<div id="p2" class="page">
+  <div class="progress-wrap">
+    <div class="psteps"><div class="pstep done"></div><div class="pstep active"></div><div class="pstep"></div><div class="pstep"></div></div>
+    <div class="p-label">Langkah 2 dari 4 — Pilih jenis lowongan</div>
+  </div>
+  <div class="info-box info-blue">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M10 9v5M10 7h.01"/></svg>
+    <span>Sistem kami akan menyesuaikan gaya bahasa, struktur, desain, dan kata kunci CV secara otomatis — dan setiap generate hasilnya selalu berbeda</span>
+  </div>
+  <div class="low-grid">
+    <div class="low-card" onclick="pilihLow(this,'cpns')">
+      <div class="low-icon" style="background:#fef9c3"><svg viewBox="0 0 20 20" fill="none" stroke="#854d0e" stroke-width="1.5"><rect x="3" y="4" width="14" height="12" rx="2"/><path d="M7 8h6M7 11h4"/></svg></div>
+      <div class="low-name">CPNS / ASN</div>
+      <div class="low-desc">Kementerian, instansi pemerintah</div>
+      <div class="low-badge" style="background:#fef9c3;color:#713f12">Integritas &amp; dedikasi</div>
+    </div>
+    <div class="low-card" onclick="pilihLow(this,'bumn')">
+      <div class="low-icon" style="background:#d1fae5"><svg viewBox="0 0 20 20" fill="none" stroke="#065f46" stroke-width="1.5"><circle cx="10" cy="7" r="3"/><path d="M4 17c0-3.3 2.7-6 6-6s6 2.7 6 6"/></svg></div>
+      <div class="low-name">BUMN</div>
+      <div class="low-desc">PLN, BRI, Pertamina, Telkom</div>
+      <div class="low-badge" style="background:#d1fae5;color:#064e3b">Profesional &amp; impactful</div>
+    </div>
+    <div class="low-card" onclick="pilihLow(this,'swasta')">
+      <div class="low-icon" style="background:#dbeafe"><svg viewBox="0 0 20 20" fill="none" stroke="#1e40af" stroke-width="1.5"><rect x="2" y="6" width="16" height="11" rx="2"/><path d="M7 6V5a3 3 0 016 0v1"/></svg></div>
+      <div class="low-name">Swasta / Korporat</div>
+      <div class="low-desc">Multinasional, konglomerat</div>
+      <div class="low-badge" style="background:#dbeafe;color:#1e3a8a">Achievement-focused</div>
+    </div>
+    <div class="low-card" onclick="pilihLow(this,'startup')">
+      <div class="low-icon" style="background:#ede9fe"><svg viewBox="0 0 20 20" fill="none" stroke="#4c1d95" stroke-width="1.5"><path d="M10 3l2 4 4.5.7-3.2 3.1.7 4.4L10 13l-4 2.2.7-4.4L3.5 7.7 8 7z"/></svg></div>
+      <div class="low-name">Startup / Tech</div>
+      <div class="low-desc">Unicorn, agensi digital</div>
+      <div class="low-badge" style="background:#ede9fe;color:#3b0764">Modern &amp; dinamis</div>
+    </div>
+    <div class="low-card" onclick="pilihLow(this,'luar')">
+      <div class="low-icon" style="background:#ffedd5"><svg viewBox="0 0 20 20" fill="none" stroke="#7c2d12" stroke-width="1.5"><circle cx="10" cy="10" r="8"/><path d="M2 10h16M10 2c-2 2.5-3 5-3 8s1 5.5 3 8M10 2c2 2.5 3 5 3 8s-1 5.5-3 8"/></svg></div>
+      <div class="low-name">Luar Negeri</div>
+      <div class="low-desc">MNC, perusahaan internasional</div>
+      <div class="low-badge" style="background:#ffedd5;color:#7c2d12">English · ATS-ready</div>
+    </div>
+    <div class="low-card" onclick="pilihLow(this,'akademik')">
+      <div class="low-icon" style="background:#fce7f3"><svg viewBox="0 0 20 20" fill="none" stroke="#831843" stroke-width="1.5"><path d="M10 3L2 8l8 5 8-5-8-5zM2 13l8 5 8-5"/></svg></div>
+      <div class="low-name">Akademik / Beasiswa</div>
+      <div class="low-desc">Dosen, peneliti, beasiswa</div>
+      <div class="low-badge" style="background:#fce7f3;color:#831843">Riset &amp; publikasi</div>
+    </div>
+  </div>
+  <div id="lowInfo" style="display:none" class="info-box info-green">
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4"/><circle cx="10" cy="10" r="8"/></svg>
+    <span id="lowInfoTxt"></span>
+  </div>
+  <div class="nav-row">
+    <button class="btn btn-s" onclick="goPage('p1')">← Kembali</button>
+    <button class="btn btn-p" id="btnGen" disabled onclick="startGenerate()" style="opacity:.4;cursor:not-allowed">
+      <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="white" stroke-width="2"><path d="M10 3l1.5 3.5L15 8l-3.5 1.5L10 13l-1.5-3.5L5 8l3.5-1.5z"/></svg>
+      Generate CV
+    </button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 3: GENERATE + PREVIEW ═══ -->
+<div id="p3" class="page">
+  <div class="progress-wrap">
+    <div class="psteps"><div class="pstep done"></div><div class="pstep done"></div><div class="pstep active"></div><div class="pstep"></div></div>
+    <div class="p-label" id="p3lbl">Langkah 3 dari 4 — Sedang menyusun CV...</div>
+  </div>
+  <div class="ai-steps" id="aiWrap">
+    <div class="ai-step" id="as0"><div class="step-ic" id="ic0">1</div>Membaca dan menganalisis semua data</div>
+    <div class="ai-step" id="as1"><div class="step-ic" id="ic1">2</div>Memilih variasi desain &amp; tone secara acak</div>
+    <div class="ai-step" id="as2"><div class="step-ic" id="ic2">3</div>Menyesuaikan gaya untuk <strong id="lowLbl" style="color:var(--blue)"></strong></div>
+    <div class="ai-step" id="as3"><div class="step-ic" id="ic3">4</div>Menulis ringkasan profesional yang kuat</div>
+    <div class="ai-step" id="as4"><div class="step-ic" id="ic4">5</div>Memperkuat deskripsi pengalaman kerja</div>
+    <div class="ai-step" id="as5"><div class="step-ic" id="ic5">6</div>Menyusun layout &amp; desain final</div>
+  </div>
+  <div id="cvWrap" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+      <div style="font-size:14px;font-weight:800">Preview CV</div>
+      <div id="cvBadge" style="font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px"></div>
+    </div>
+    <div id="aiStatusBadge" style="display:none;align-items:center;gap:8px;font-size:12px;font-weight:600;padding:10px 14px;border-radius:10px;border:1px solid;margin-bottom:12px"></div>
+    <div class="cv-doc" id="cvDoc"></div>
+    <div style="margin-top:10px;font-size:12px;color:var(--g400);text-align:center">Setiap klik Generate menghasilkan CV dengan desain &amp; redaksi yang berbeda</div>
+    <div class="nav-row">
+      <button class="btn btn-s" onclick="regenCV()">↻ Generate Ulang</button>
+      <button class="btn btn-p" onclick="goPage('p4')">Lanjut Download →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 4: SELESAI ═══ -->
+<div id="p4" class="page">
+  <div class="progress-wrap">
+    <div class="psteps"><div class="pstep done"></div><div class="pstep done"></div><div class="pstep done"></div><div class="pstep done"></div></div>
+    <div class="p-label">Selesai! CV siap dikirim ke rekruter</div>
+  </div>
+  <div class="finish-hero">
+    <div class="finish-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+    <div class="finish-title">CV Anda Siap! 🎉</div>
+    <div class="finish-sub" id="finishSub">CV profesional telah dibuat dan dioptimalkan secara otomatis.</div>
+    <div class="dl-grid">
+      <button class="btn btn-p" style="padding:15px" onclick="downloadPDF()">
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="white" stroke-width="2"><path d="M4 14v2a2 2 0 002 2h8a2 2 0 002-2v-2M10 3v9M6 9l4 4 4-4"/></svg>
+        Unduh PDF
+      </button>
+      <button class="btn btn-s" style="padding:15px" onclick="resetApp()">
+        <svg class="btn-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 10a6 6 0 1112 0M4 10l2-2M4 10l2 2"/></svg>
+        Buat CV Baru
+      </button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">Tips lolos seleksi</div>
+    <div style="font-size:13px;color:var(--g500);line-height:1.9">
+      <div style="padding:6px 0;border-bottom:1px solid var(--g100)">✅ Kirim CV dalam format PDF, bukan Word</div>
+      <div style="padding:6px 0;border-bottom:1px solid var(--g100)">✅ Sertakan cover letter singkat dan spesifik</div>
+      <div style="padding:6px 0;border-bottom:1px solid var(--g100)">✅ Pastikan email dan nomor telepon aktif</div>
+      <div style="padding:6px 0;border-bottom:1px solid var(--g100)">✅ Follow up ke HRD 3–5 hari setelah kirim</div>
+      <div style="padding:6px 0">✅ Generate ulang CV tiap kali lamar posisi berbeda</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /app -->
+</div><!-- /mainApp -->
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// PASSWORD & AUTH
+// ═══════════════════════════════════════════════════════════
+function getAdminPass(){ return localStorage.getItem('cvcraft_admin_pass')||'ADMIN2026'; }
+
+// ═══════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════
+let skills=[], langs=[], selLow='', cvData={}, aiResult={}, currentDesign={}, photoData='';
+
+const LOW_META = {
+  cpns:    {lbl:'CPNS/ASN',       tip:'CV fokus integritas, pengabdian kepada negara, dan disiplin kerja.',       focus:'integritas, loyalitas, dan pengabdian kepada negara', badgeBg:'#fef9c3',badgeColor:'#713f12'},
+  bumn:    {lbl:'BUMN',           tip:'CV menekankan profesionalisme, kontribusi bisnis terukur, dan kepemimpinan.', focus:'dampak bisnis, profesionalisme, dan kepemimpinan',    badgeBg:'#d1fae5',badgeColor:'#064e3b'},
+  swasta:  {lbl:'Swasta/Korporat',tip:'CV menonjolkan pencapaian berbasis angka dan nilai tambah nyata.',          focus:'hasil terukur, kompetensi teknis, dan nilai bisnis',   badgeBg:'#dbeafe',badgeColor:'#1e3a8a'},
+  startup: {lbl:'Startup/Tech',   tip:'CV dinamis dengan ownership tinggi, inovasi, dan dampak nyata.',            focus:'inovasi, growth mindset, dan dampak nyata',            badgeBg:'#ede9fe',badgeColor:'#3b0764'},
+  luar:    {lbl:'Luar Negeri',    tip:'CV format internasional, ATS-ready, dalam Bahasa Inggris profesional.',    focus:'global mindset, adaptability, measurable impact',      badgeBg:'#ffedd5',badgeColor:'#7c2d12'},
+  akademik:{lbl:'Akademik',       tip:'CV menonjolkan prestasi akademik, riset, dan visi kontribusi keilmuan.',   focus:'riset, prestasi akademik, dan kontribusi ilmu',        badgeBg:'#fce7f3',badgeColor:'#831843'}
+};
+
+const CV_DESIGNS = [
+  // TWO-COL layouts
+  {name:'classic',      headerBg:'#1a3c6e', accentColor:'#1a56db', sidebarBg:'#f8f9fb', sidebarBorder:'#e8eaed', layout:'two-col',   nameSize:'20px', secStyle:'border-bottom'},
+  {name:'emerald',      headerBg:'#064e3b', accentColor:'#059669', sidebarBg:'#f0fdf4', sidebarBorder:'#bbf7d0', layout:'two-col',   nameSize:'20px', secStyle:'border-bottom'},
+  {name:'midnight',     headerBg:'#1e1b4b', accentColor:'#6366f1', sidebarBg:'#f5f3ff', sidebarBorder:'#ddd6fe', layout:'two-col',   nameSize:'20px', secStyle:'pill'},
+  {name:'slate',        headerBg:'#0f172a', accentColor:'#38bdf8', sidebarBg:'#f0f9ff', sidebarBorder:'#bae6fd', layout:'two-col',   nameSize:'20px', secStyle:'border-bottom'},
+  {name:'crimson',      headerBg:'#7f1d1d', accentColor:'#dc2626', sidebarBg:'#fff5f5', sidebarBorder:'#fecaca', layout:'two-col',   nameSize:'20px', secStyle:'border-bottom'},
+  {name:'teal-strip',   headerBg:'#134e4a', accentColor:'#0d9488', sidebarBg:'#f0fdfa', sidebarBorder:'#99f6e4', layout:'two-col',   nameSize:'20px', secStyle:'pill'},
+  {name:'warm-sand',    headerBg:'#78350f', accentColor:'#d97706', sidebarBg:'#fffbeb', sidebarBorder:'#fde68a', layout:'two-col',   nameSize:'20px', secStyle:'border-bottom'},
+  {name:'violet',       headerBg:'#4c1d95', accentColor:'#7c3aed', sidebarBg:'#faf5ff', sidebarBorder:'#e9d5ff', layout:'two-col',   nameSize:'20px', secStyle:'pill'},
+  {name:'rose',         headerBg:'#881337', accentColor:'#e11d48', sidebarBg:'#fff1f2', sidebarBorder:'#fecdd3', layout:'two-col',   nameSize:'20px', secStyle:'border-bottom'},
+  {name:'charcoal',     headerBg:'#1c1917', accentColor:'#78716c', sidebarBg:'#fafaf9', sidebarBorder:'#e7e5e4', layout:'two-col',   nameSize:'20px', secStyle:'tag'},
+  {name:'ocean',        headerBg:'#0c4a6e', accentColor:'#0284c7', sidebarBg:'#f0f9ff', sidebarBorder:'#bae6fd', layout:'two-col',   nameSize:'20px', secStyle:'pill'},
+  {name:'forest',       headerBg:'#14532d', accentColor:'#16a34a', sidebarBg:'#f0fdf4', sidebarBorder:'#bbf7d0', layout:'two-col',   nameSize:'20px', secStyle:'tag'},
+  {name:'navy-gold',    headerBg:'#1e3a5f', accentColor:'#ca8a04', sidebarBg:'#fffbeb', sidebarBorder:'#fde68a', layout:'two-col',   nameSize:'20px', secStyle:'border-bottom'},
+  {name:'plum',         headerBg:'#581c87', accentColor:'#a21caf', sidebarBg:'#fdf4ff', sidebarBorder:'#f0abfc', layout:'two-col',   nameSize:'20px', secStyle:'pill'},
+  // ONE-COL layouts
+  {name:'top-bar',      headerBg:'#1e40af', accentColor:'#3b82f6', sidebarBg:'#eff6ff', sidebarBorder:'#bfdbfe', layout:'one-col',   nameSize:'22px', secStyle:'tag'},
+  {name:'top-dark',     headerBg:'#111827', accentColor:'#6366f1', sidebarBg:'#f9fafb', sidebarBorder:'#e5e7eb', layout:'one-col',   nameSize:'22px', secStyle:'pill'},
+  {name:'top-green',    headerBg:'#065f46', accentColor:'#10b981', sidebarBg:'#ecfdf5', sidebarBorder:'#a7f3d0', layout:'one-col',   nameSize:'22px', secStyle:'border-bottom'},
+  {name:'top-amber',    headerBg:'#92400e', accentColor:'#f59e0b', sidebarBg:'#fffbeb', sidebarBorder:'#fde68a', layout:'one-col',   nameSize:'22px', secStyle:'tag'},
+  {name:'top-slate',    headerBg:'#0f172a', accentColor:'#94a3b8', sidebarBg:'#f8fafc', sidebarBorder:'#e2e8f0', layout:'one-col',   nameSize:'22px', secStyle:'border-bottom'},
+  {name:'top-violet',   headerBg:'#3b0764', accentColor:'#a855f7', sidebarBg:'#faf5ff', sidebarBorder:'#e9d5ff', layout:'one-col',   nameSize:'22px', secStyle:'pill'},
+];
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+function goPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function resetApp(){
+  aiResult={}; currentDesign={}; selLow='';
+  document.getElementById('cvWrap').style.display='none';
+  document.getElementById('aiWrap').style.display='block';
+  document.querySelectorAll('.step-ic').forEach((ic,i)=>{ic.className='step-ic';ic.textContent=i+1;});
+  document.querySelectorAll('.ai-step').forEach(s=>s.classList.remove('active','done'));
+  document.querySelectorAll('.low-card').forEach(c=>c.classList.remove('sel'));
+  const btn=document.getElementById('btnGen');
+  btn.disabled=true;btn.style.opacity='.4';btn.style.cursor='not-allowed';
+  document.getElementById('lowInfo').style.display='none';
+  goPage('p1');
+}
+
+// ═══════════════════════════════════════════════════════════
+// PHOTO
+// ═══════════════════════════════════════════════════════════
+function handlePhoto(input){
+  const file=input.files[0];
+  if(!file)return;
+  if(file.size>5*1024*1024){alert('Ukuran foto maksimal 5MB');return;}
+  const reader=new FileReader();
+  reader.onload=e=>{
+    photoData=e.target.result;
+    document.getElementById('photoCircle').innerHTML=`<img src="${photoData}" alt="foto profil">`;
+    document.getElementById('photoDelBtn').style.display='inline-flex';
+  };
+  reader.readAsDataURL(file);
+}
+function hapusFoto(){
+  photoData='';
+  document.getElementById('photoCircle').innerHTML=`<svg viewBox="0 0 24 24" style="width:26px;height:26px;stroke:var(--g400);fill:none;stroke-width:1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg><span style="font-size:10px;color:var(--g400);margin-top:5px;text-align:center;line-height:1.3;padding:0 6px">Upload Foto</span>`;
+  document.getElementById('photoInput').value='';
+  document.getElementById('photoDelBtn').style.display='none';
+}
+
+// ═══════════════════════════════════════════════════════════
+// TAGS / SKILLS
+// ═══════════════════════════════════════════════════════════
+function renderTags(){
+  document.getElementById('skTags').innerHTML=skills.map((s,i)=>`<span class="tag">${s}<button onclick="rmSk(${i})">✕</button></span>`).join('');
+  document.getElementById('langTags').innerHTML=langs.map((l,i)=>`<span class="tag" style="background:#ecfdf5;color:#065f46;border-color:#a7f3d0">${l}<button onclick="rmLang(${i})" style="color:#065f46">✕</button></span>`).join('');
+}
+function addSk(){const v=document.getElementById('skIn').value.trim();if(v){skills.push(v);document.getElementById('skIn').value='';renderTags();}}
+function rmSk(i){skills.splice(i,1);renderTags();}
+function addLang(){const v=document.getElementById('langIn').value.trim();if(v){langs.push(v);document.getElementById('langIn').value='';renderTags();}}
+function rmLang(i){langs.splice(i,1);renderTags();}
+
+// ═══════════════════════════════════════════════════════════
+// ENTRY BLOCKS
+// ═══════════════════════════════════════════════════════════
+function rmEntry(btn,listId){
+  const list=document.getElementById(listId);
+  if(list.querySelectorAll('.entry-block').length>1) btn.closest('.entry-block').remove();
+}
+function addExp(){
+  document.getElementById('expList').insertAdjacentHTML('beforeend',`
+  <div class="entry-block"><button class="entry-rm" onclick="rmEntry(this,'expList')">✕ Hapus</button>
+  <div class="form-grid">
+    <div class="fld"><label>Perusahaan</label><input type="text" class="ec" placeholder="PT. ..."></div>
+    <div class="fld"><label>Jabatan</label><input type="text" class="er" placeholder="Jabatan Anda"></div>
+    <div class="fld"><label>Mulai</label><div class="dp-wrap"><button type="button" class="dp-input es" onclick="openDP(event,this,'bulan-tahun')" data-val=""><span class="dp-placeholder">Pilih bulan &amp; tahun</span></button></div></div>
+    <div class="fld"><label>Selesai</label><div class="dp-wrap"><button type="button" class="dp-input ee" onclick="openDP(event,this,'bulan-tahun-sekarang')" data-val=""><span class="dp-placeholder">Pilih atau Sekarang</span></button></div></div>
+    <div class="fld span2"><label>Pencapaian &amp; deskripsi</label><textarea class="ed" placeholder="Tugas utama, pencapaian, dan angka terukur..."></textarea></div>
+  </div></div>`);
+}
+function addEdu(){
+  document.getElementById('eduList').insertAdjacentHTML('beforeend',`
+  <div class="entry-block"><button class="entry-rm" onclick="rmEntry(this,'eduList')">✕ Hapus</button>
+  <div class="form-grid">
+    <div class="fld"><label>Institusi</label><input type="text" class="esd" placeholder="Universitas..."></div>
+    <div class="fld"><label>Jurusan</label><input type="text" class="emd" placeholder="Teknik Informatika"></div>
+    <div class="fld"><label>Gelar</label><input type="text" class="edd" placeholder="S1 / D3 / S2"></div>
+    <div class="fld"><label>Tahun Lulus</label><div class="dp-wrap"><button type="button" class="dp-input eyd" onclick="openDP(event,this,'tahun-saja')" data-val=""><span class="dp-placeholder">Pilih tahun</span></button></div></div>
+  </div></div>`);
+}
+
+// ═══════════════════════════════════════════════════════════
+// PILIH LOWONGAN
+// ═══════════════════════════════════════════════════════════
+function pilihLow(el,key){
+  document.querySelectorAll('.low-card').forEach(c=>c.classList.remove('sel'));
+  el.classList.add('sel');
+  selLow=key;
+  const m=LOW_META[key];
+  const info=document.getElementById('lowInfo');
+  info.style.display='flex';
+  document.getElementById('lowInfoTxt').textContent=m.tip;
+  const btn=document.getElementById('btnGen');
+  btn.disabled=false;btn.style.opacity='1';btn.style.cursor='pointer';
+}
+
+// ═══════════════════════════════════════════════════════════
+// COLLECT DATA
+// ═══════════════════════════════════════════════════════════
+function collectData(){
+  const exps=[],edus=[];
+  document.querySelectorAll('#expList .entry-block').forEach(b=>{
+    const getVal=(sel)=>{
+      const el=b.querySelector(sel);
+      if(!el) return '';
+      // Cek data-val untuk dp-input, lalu value untuk input biasa
+      if(el.dataset && el.dataset.val !== undefined) return el.dataset.val;
+      return el.value||'';
+    };
+    exps.push({company:getVal('.ec'),role:getVal('.er'),start:getVal('.es'),end:getVal('.ee'),desc:getVal('.ed')});
+  });
+  document.querySelectorAll('#eduList .entry-block').forEach(b=>{
+    const getVal=(sel)=>{
+      const el=b.querySelector(sel);
+      if(!el) return '';
+      if(el.dataset && el.dataset.val !== undefined) return el.dataset.val;
+      return el.value||'';
+    };
+    edus.push({school:getVal('.esd'),major:getVal('.emd'),degree:getVal('.edd'),yearGpa:getVal('.eyd')});
+  });
+  return {
+    nama:document.getElementById('f_nama').value||'Nama Anda',
+    pos:document.getElementById('f_pos').value||'',
+    email:document.getElementById('f_email').value||'',
+    telp:document.getElementById('f_telp').value||'',
+    kota:document.getElementById('f_kota').value||'',
+    linkedin:document.getElementById('f_linkedin').value||'',
+    exps,edus,skills:[...skills],langs:[...langs],low:selLow,photo:photoData
+  };
+}
+
+// ═══════════════════════════════════════════════════════════
+// TEMPLATE BAHASA — 150+ variasi kalimat, disukai HRD
+// ═══════════════════════════════════════════════════════════
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function pickN(arr,n){ return [...arr].sort(()=>Math.random()-.5).slice(0,n); }
+
+const SUMMARY_OPEN = {
+  cpns:[
+    (d)=>`Dengan latar belakang di bidang ${d.pos||'administrasi'} dan komitmen penuh terhadap pelayanan publik, saya hadir sebagai kandidat yang siap memberikan kontribusi nyata bagi kemajuan instansi pemerintah.`,
+    (d)=>`Dedikasi terhadap integritas dan pengabdian kepada negara menjadi fondasi utama perjalanan profesional saya di bidang ${d.pos||'pemerintahan'} selama beberapa tahun terakhir.`,
+    (d)=>`Berpengalaman di sektor ${d.pos||'administrasi publik'}, saya membawa rekam jejak disiplin tinggi, loyalitas, dan kemampuan bekerja sesuai regulasi dalam lingkungan birokrasi yang dinamis.`,
+    (d)=>`Profesional dengan spesialisasi ${d.pos||'layanan publik'} yang memiliki komitmen kuat terhadap transparansi, akuntabilitas, dan pelayanan prima kepada masyarakat luas.`,
+    (d)=>`Orientasi saya selalu pada hasil yang berpihak kepada kepentingan publik. Keahlian di bidang ${d.pos||'administrasi'} saya padukan dengan etos kerja disiplin, bertanggung jawab, dan berintegritas tinggi.`,
+    (d)=>`Sebagai individu yang tumbuh dengan nilai pengabdian kepada negara, saya membawa komitmen mendalam di bidang ${d.pos||'pemerintahan'} untuk mendorong reformasi birokrasi yang lebih efisien dan akuntabel.`,
+    (d)=>`Berbekal pemahaman mendalam tentang tata kelola pemerintahan dan keahlian teknis di bidang ${d.pos||'administrasi'}, saya siap berkontribusi dalam menciptakan layanan publik yang lebih baik dan berdampak nyata.`,
+    (d)=>`Profesional ${d.pos||'pemerintahan'} yang terbiasa bekerja dalam lingkungan berstandar tinggi, menjunjung prinsip Good Governance, dan konsisten mengutamakan kepentingan masyarakat di atas kepentingan pribadi.`,
+  ],
+  bumn:[
+    (d)=>`Profesional ${d.pos||'bisnis'} dengan orientasi kuat pada dampak terukur dan kontribusi strategis, siap mendorong pertumbuhan berkelanjutan di lingkungan BUMN yang kompetitif.`,
+    (d)=>`Rekam jejak di bidang ${d.pos||'operasional'} mencerminkan kemampuan saya dalam memadukan keahlian teknis dengan kepemimpinan kolaboratif untuk mencapai target bisnis yang ambisius.`,
+    (d)=>`Dibekali keahlian di ${d.pos||'bidang terkait'} dan pengalaman mengelola tantangan operasional skala besar, saya hadir sebagai aset strategis bagi transformasi BUMN yang berkelanjutan.`,
+    (d)=>`Perpaduan antara kompetensi ${d.pos||'manajerial'} dan pemahaman mendalam tentang ekosistem bisnis nasional menjadikan saya kandidat yang relevan untuk mendorong inovasi di lingkungan BUMN.`,
+    (d)=>`Berorientasi pada pencapaian dan pertumbuhan bisnis jangka panjang, saya membawa keahlian ${d.pos||'profesional'} yang telah teruji dalam lingkungan kerja berstandar tinggi dengan tekanan performa yang konsisten.`,
+    (d)=>`Profesional ${d.pos||'korporat'} dengan rekam jejak solid dalam mengelola proyek berskala besar, memimpin tim lintas fungsi, dan mengeksekusi strategi yang memberikan dampak nyata bagi pertumbuhan perusahaan.`,
+    (d)=>`Dengan pengalaman di bidang ${d.pos||'operasional bisnis'}, saya terbiasa bekerja dalam target-oriented environment dan telah membuktikan kemampuan mengintegrasikan proses bisnis yang kompleks menjadi solusi yang efisien.`,
+    (d)=>`Saya adalah profesional ${d.pos||'bisnis'} yang percaya bahwa pertumbuhan organisasi dibangun di atas fondasi SDM yang kompeten, proses yang efisien, dan kepemimpinan yang visioner — nilai yang selalu saya pegang dalam setiap peran.`,
+  ],
+  swasta:[
+    (d)=>`Profesional ${d.pos||'korporat'} berorientasi hasil dengan rekam jejak pencapaian berbasis data — siap memberikan nilai tambah nyata bagi pertumbuhan perusahaan yang dinamis dan kompetitif.`,
+    (d)=>`Keunggulan kompetitif saya terletak pada kemampuan mengubah tantangan bisnis menjadi peluang pertumbuhan. Spesialisasi di ${d.pos||'bidang korporat'} didukung mindset analitis dan eksekusi yang tajam dan terukur.`,
+    (d)=>`Berpengalaman menghasilkan dampak terukur di lingkungan korporat melalui keahlian ${d.pos||'profesional'} yang kuat, kemampuan lintas fungsi, dan pendekatan problem-solving berbasis data serta insight pasar.`,
+    (d)=>`Dalam setiap peran, saya menempatkan target bisnis sebagai prioritas. Keahlian di ${d.pos||'bidangnya'} saya buktikan melalui pencapaian konkret yang berdampak langsung pada pertumbuhan revenue dan efisiensi operasional.`,
+    (d)=>`Profesional dengan spesialisasi ${d.pos||'korporat'} yang menggabungkan ketajaman analitis, eksekusi cepat, dan kemampuan berkolaborasi lintas departemen untuk menghasilkan outcome bisnis yang optimal dan berkelanjutan.`,
+    (d)=>`Saya adalah individu yang termotivasi oleh tantangan dan terbiasa bekerja di lingkungan high-performance. Keahlian ${d.pos||'profesional'} saya diperkuat dengan kemampuan komunikasi yang efektif dan mindset growth yang konsisten.`,
+    (d)=>`Berbekal pengalaman di sektor ${d.pos||'korporat'}, saya memiliki kemampuan unik dalam mengidentifikasi peluang bisnis, merancang solusi strategis, dan memimpin eksekusi hingga menghasilkan dampak yang terukur dan signifikan.`,
+    (d)=>`Profesional ${d.pos||'bisnis'} yang telah membuktikan kemampuan adaptasi tinggi di berbagai lingkungan korporat — dari perusahaan multinasional hingga perusahaan lokal yang sedang dalam fase pertumbuhan agresif.`,
+  ],
+  startup:[
+    (d)=>`Builder sejati dengan keahlian ${d.pos||'teknologi'} — terbiasa bergerak cepat, berpikir di luar kebiasaan, dan mengeksekusi ide menjadi produk nyata yang memberikan dampak pengguna yang signifikan dan terukur.`,
+    (d)=>`Di lingkungan startup yang bergerak cepat, saya dikenal sebagai eksekutor handal dengan keahlian ${d.pos||'tech'} yang kuat, growth mindset yang tinggi, dan kemampuan belajar mandiri yang sangat adaptif.`,
+    (d)=>`Berorientasi pada dampak. Keahlian saya di ${d.pos||'bidang digital'} selalu diarahkan pada solusi yang scalable, inovatif, dan user-centric — selaras dengan prinsip iterasi cepat dan pengukuran berbasis data.`,
+    (d)=>`Profesional ${d.pos||'tech'} yang tumbuh di ekosistem startup — terbiasa menghadapi ambiguitas, mengambil ownership penuh, dan menghasilkan dampak nyata dengan sumber daya yang terbatas namun kreativitas yang tak terbatas.`,
+    (d)=>`Kombinasi antara kemampuan teknis ${d.pos||'digital'} dan pemahaman bisnis yang solid menjadikan saya kontributor efektif di lingkungan startup yang menuntut kecepatan, inovasi, dan kemampuan pivot yang tinggi.`,
+    (d)=>`Saya percaya bahwa produk terbaik lahir dari kolaborasi intensif antara teknologi dan empati terhadap pengguna. Keahlian ${d.pos||'tech'} saya selalu saya terapkan dengan pendekatan data-driven dan user-first mindset.`,
+    (d)=>`Berpengalaman di ekosistem digital dengan spesialisasi ${d.pos||'teknologi'} — terbiasa mengelola ambiguitas, memprioritaskan fitur berdasarkan impact, dan bergerak dari 0 ke 1 dengan tim yang lean dan agile.`,
+    (d)=>`Sebagai profesional ${d.pos||'digital'} yang lahir di era teknologi, saya membawa perspektif segar, kemampuan eksekusi cepat, dan semangat untuk terus berinovasi dalam setiap tantangan yang dihadapi.`,
+  ],
+  luar:[
+    (d)=>`Results-driven ${d.pos||'professional'} with a proven ability to deliver measurable outcomes in fast-paced, multicultural environments — combining deep technical expertise with strong cross-cultural communication skills.`,
+    (d)=>`A highly adaptable ${d.pos||'specialist'} with international-standard competencies, combining analytical rigor with cross-functional collaboration to drive sustainable business growth across diverse global markets.`,
+    (d)=>`Dynamic ${d.pos||'professional'} with a global mindset and a track record of high-impact results. Skilled in navigating complex, multinational environments with cultural agility, strategic thinking, and executional excellence.`,
+    (d)=>`Bringing a unique blend of ${d.pos||'professional'} expertise and cross-cultural communication skills, I thrive in international settings where innovation, precision, and collaborative leadership are paramount to success.`,
+    (d)=>`Committed to excellence and continuous growth, I offer a strong foundation in ${d.pos||'my field'} combined with the adaptability and strategic thinking required to excel in highly competitive international environments.`,
+    (d)=>`Goal-oriented ${d.pos||'professional'} with demonstrated success in international settings — leveraging a data-driven approach, multicultural awareness, and a strong bias for action to consistently deliver above-target results.`,
+    (d)=>`Seasoned ${d.pos||'specialist'} with a track record of delivering value across diverse markets. I combine technical proficiency, business acumen, and a collaborative leadership style to drive organizational growth internationally.`,
+    (d)=>`Internationally-minded ${d.pos||'professional'} with experience navigating complex stakeholder landscapes, managing cross-border projects, and driving meaningful outcomes in fast-paced, ambiguous environments.`,
+  ],
+  akademik:[
+    (d)=>`Akademisi dan peneliti di bidang ${d.pos||'keilmuan'} dengan komitmen mendalam terhadap pengembangan ilmu pengetahuan, inovasi riset, dan kontribusi nyata bagi kemajuan dunia pendidikan tinggi.`,
+    (d)=>`Rekam jejak riset dan pengabdian akademik saya mencerminkan kecintaan pada ilmu ${d.pos||'pengetahuan'} serta dedikasi untuk menghasilkan karya yang berdampak bagi komunitas ilmiah dan masyarakat luas.`,
+    (d)=>`Peneliti ${d.pos||'akademik'} dengan kedalaman keilmuan yang terus berkembang — berkomitmen menghasilkan publikasi berkualitas, membimbing generasi penerus, dan mendorong kolaborasi riset lintas disiplin.`,
+    (d)=>`Perjalanan akademik saya dilandasi oleh rasa ingin tahu yang tinggi dan komitmen untuk menjawab permasalahan nyata melalui pendekatan ilmiah yang ketat, terstruktur, dan berintegritas di bidang ${d.pos||'keilmuan'}.`,
+    (d)=>`Akademisi berdedikasi yang menggabungkan keunggulan riset, kemampuan pengajaran yang adaptif, dan jejaring ilmiah yang luas untuk mendorong kemajuan ${d.pos||'disiplin ilmu'} di tingkat nasional dan internasional.`,
+    (d)=>`Dengan latar belakang riset yang kuat di bidang ${d.pos||'ilmu'}, saya berkomitmen untuk menghasilkan kontribusi ilmiah yang relevan, mengembangkan kurikulum berbasis penelitian, dan mencetak lulusan yang kompeten dan berdaya saing tinggi.`,
+  ],
+};
+
+const SUMMARY_MID = [
+  (d)=>`Menguasai ${pickN(d.skills,2).join(' dan ')||'berbagai keahlian teknis'} dengan tingkat penerapan yang tinggi dalam situasi kerja nyata.`,
+  (d)=>`Keahlian utama mencakup ${pickN(d.skills,3).join(', ')||'kompetensi teknis dan manajerial'} yang telah terbukti dalam berbagai proyek dan tantangan profesional.`,
+  (d)=>`Kompetensi inti di ${pickN(d.skills,2).join(' serta ')||'bidang utama'} didukung oleh kemampuan komunikasi, kolaborasi tim, dan kepemimpinan yang solid.`,
+  (d)=>`Terampil dalam ${pickN(d.skills,2).join(' dan ')||'sejumlah disiplin teknis'}, dengan kapasitas untuk memimpin proyek dari tahap perencanaan hingga eksekusi dan evaluasi hasil.`,
+  (d)=>`Portofolio kompetensi mencakup ${pickN(d.skills,3).join(', ')||'berbagai keahlian strategis'}, diperkuat kemampuan adaptasi cepat terhadap lingkungan dan kebutuhan bisnis yang terus berkembang.`,
+  (d)=>`Keunggulan teknis di ${pickN(d.skills,2).join(' dan ')||'bidang inti'} dipadukan dengan kemampuan analitis dan pemikiran strategis untuk menghasilkan output berkualitas tinggi secara konsisten.`,
+  (d)=>`Memiliki rekam jejak yang kuat dalam mengaplikasikan ${pickN(d.skills,2).join(' serta ')||'kompetensi kunci'} untuk memecahkan tantangan bisnis yang kompleks dan menghadirkan solusi inovatif yang berdampak.`,
+  (d)=>`Keahlian saya di bidang ${pickN(d.skills,2).join(' dan ')||'kompetensi utama'} telah diaplikasikan dalam berbagai konteks profesional, menghasilkan efisiensi, kualitas kerja, dan kepuasan pemangku kepentingan yang tinggi.`,
+];
+
+const SUMMARY_CLOSE = [
+  `Berorientasi pada hasil jangka panjang dengan tetap menjaga standar kualitas dan etika kerja yang tinggi di setiap langkah.`,
+  `Memiliki semangat belajar yang konsisten dan motivasi tinggi untuk terus berkembang bersama organisasi yang progresif.`,
+  `Dipandu oleh nilai integritas, kerja keras, dan komitmen untuk selalu memberikan yang terbaik dalam setiap peran dan tantangan.`,
+  `Siap membawa energi positif, perspektif segar, dan kontribusi nyata yang menggerakkan tim menuju tujuan bersama secara efektif.`,
+  `Dikenal sebagai kolaborator yang dapat diandalkan, penuh inisiatif, dan selalu berfokus pada solusi, bukan sekadar masalah.`,
+  `Percaya bahwa kolaborasi yang kuat, komunikasi yang terbuka, dan komitmen terhadap kualitas adalah kunci keberhasilan jangka panjang.`,
+  `Berkomitmen untuk terus meningkatkan kapasitas diri seiring dengan berkembangnya tantangan dan dinamika kebutuhan industri.`,
+  `Membawa perspektif holistik — mampu memahami gambaran besar sekaligus menjaga presisi dan kualitas dalam menjalankan detail pekerjaan.`,
+  `Termotivasi oleh dampak nyata, terbiasa bekerja melampaui ekspektasi, dan selalu menempatkan kepentingan tim serta organisasi di atas kepentingan pribadi.`,
+  `Dengan rekam jejak yang konsisten dan orientasi pada pertumbuhan berkelanjutan, saya siap menjadi bagian integral dari tim yang ambisius dan berdedikasi.`,
+];
+
+const ACTION_VERBS = {
+  manage:  ['Memimpin','Mengelola','Mengkoordinasikan','Mengawasi','Mengarahkan','Mengorkestrasi','Mengintegrasikan'],
+  create:  ['Mengembangkan','Merancang','Membangun','Menciptakan','Mengimplementasikan','Merumuskan','Menginisiasi'],
+  improve: ['Meningkatkan','Mengoptimalkan','Memperbaiki','Memperkuat','Mentransformasi','Menyempurnakan','Merevitalisasi'],
+  achieve: ['Mencapai','Meraih','Menghasilkan','Mewujudkan','Membuktikan','Menyelesaikan','Merealisasikan'],
+  analyze: ['Menganalisis','Mengevaluasi','Memetakan','Mengidentifikasi','Menilai','Mengkaji','Menelaah'],
+  collab:  ['Berkolaborasi dengan','Bermitra dengan','Bersinergi bersama','Mendukung','Memfasilitasi'],
+  drive:   ['Mendorong','Mengakselerasi','Memotivasi','Menggerakkan','Mempercepat'],
+};
+
+const IMPACT_PHRASES = [
+  'sehingga berdampak positif pada efisiensi operasional tim secara keseluruhan',
+  'yang berkontribusi langsung pada peningkatan kinerja dan produktivitas departemen',
+  'dengan hasil yang secara konsisten melampaui target yang ditetapkan manajemen',
+  'menghasilkan penghematan waktu dan sumber daya yang signifikan bagi organisasi',
+  'yang mendapat apresiasi langsung dari pimpinan dan seluruh pemangku kepentingan',
+  'serta meningkatkan kepuasan klien dan pengguna secara terukur dan berkelanjutan',
+  'yang menjadi best practice dan dijadikan standar baru di lingkungan organisasi',
+  'dengan konsistensi kualitas output yang melampaui rata-rata standar industri',
+  'yang mempercepat pencapaian target strategis perusahaan secara signifikan',
+  'dan membangun reputasi positif yang kuat bagi tim maupun organisasi secara luas',
+  'sehingga mendorong peningkatan revenue, efisiensi biaya, dan kepuasan pelanggan',
+  'yang terbukti menurunkan tingkat kesalahan dan meningkatkan akurasi proses kerja',
+  'berkontribusi pada peningkatan skor kepuasan internal dan eksternal perusahaan',
+  'yang berhasil memperkuat posisi kompetitif perusahaan di pasar yang semakin dinamis',
+];
+
+function pickVerb(){ return pick([...ACTION_VERBS.manage,...ACTION_VERBS.create,...ACTION_VERBS.achieve,...ACTION_VERBS.drive]); }
+
+const EXP_ENHANCERS = [
+  (role,company,desc)=>`${pickVerb()} seluruh aspek tanggung jawab sebagai ${role||'profesional'} di ${company||'perusahaan'}: ${desc||'menjalankan tugas inti dengan standar kualitas tinggi dan komitmen penuh'} — ${pick(IMPACT_PHRASES)}.`,
+  (role,company,desc)=>`Sebagai ${role||'tenaga profesional'} di ${company||'organisasi'}, ${pick(ACTION_VERBS.create).toLowerCase()} solusi dan inisiatif strategis yang berdampak: ${desc||'memastikan seluruh proses berjalan optimal dan terukur'}, ${pick(IMPACT_PHRASES)}.`,
+  (role,company,desc)=>`${pick(ACTION_VERBS.achieve)} target dan deliverable kunci dalam peran ${role||'profesional'} di ${company||'instansi'} melalui pendekatan sistematis dan terstruktur: ${desc||'mengelola tanggung jawab inti dengan presisi dan konsistensi'}. ${pick(IMPACT_PHRASES)}.`,
+  (role,company,desc)=>`Berkontribusi secara aktif dan strategis sebagai ${role||'anggota tim'} di ${company||'perusahaan'} dengan ${pick(ACTION_VERBS.improve).toLowerCase()} proses dan sistem kerja yang ada: ${desc||'melaksanakan tugas utama melampaui ekspektasi'} — ${pick(IMPACT_PHRASES)}.`,
+  (role,company,desc)=>`${pick(ACTION_VERBS.manage)} operasional dan program kunci sebagai ${role||'profesional'} di ${company||'organisasi'}: ${desc||'mengelola tanggung jawab utama secara efektif, efisien, dan berintegritas'}. Hasilnya ${pick(IMPACT_PHRASES)}.`,
+  (role,company,desc)=>`Dalam peran sebagai ${role||'profesional'} di ${company||'perusahaan'}, secara konsisten ${pick(ACTION_VERBS.analyze).toLowerCase()} situasi dan ${pick(ACTION_VERBS.improve).toLowerCase()} pendekatan kerja: ${desc||'mengoptimalkan proses inti departemen dengan solusi yang inovatif'} — ${pick(IMPACT_PHRASES)}.`,
+  (role,company,desc)=>`${pick(ACTION_VERBS.collab)} berbagai pemangku kepentingan sebagai ${role||'profesional'} di ${company||'instansi'} guna ${pick(ACTION_VERBS.create).toLowerCase()} nilai tambah yang berkelanjutan: ${desc||'memastikan standar kualitas terjaga di setiap tahap pelaksanaan'}, ${pick(IMPACT_PHRASES)}.`,
+  (role,company,desc)=>`Membuktikan kompetensi unggul sebagai ${role||'profesional'} di ${company||'perusahaan'} melalui eksekusi yang konsisten, terukur, dan berorientasi dampak: ${desc||'menjalankan seluruh tanggung jawab dengan presisi dan dedikasi penuh'} — ${pick(IMPACT_PHRASES)}.`,
+  (role,company,desc)=>`${pick(ACTION_VERBS.drive)} pertumbuhan dan efisiensi tim sebagai ${role||'profesional'} di ${company||'organisasi'} dengan menerapkan ${desc||'praktik terbaik dan standar kerja yang terukur'} — ${pick(IMPACT_PHRASES)}.`,
+  (role,company,desc)=>`Memegang peran kritis sebagai ${role||'profesional'} di ${company||'perusahaan'} dan berhasil ${pick(ACTION_VERBS.improve).toLowerCase()} kualitas output secara signifikan melalui: ${desc||'implementasi proses yang lebih efisien dan kolaborasi tim yang solid'} — ${pick(IMPACT_PHRASES)}.`,
+];
+
+const EXP_ENHANCERS_EN = [
+  (role,company,desc)=>`As ${role||'professional'} at ${company||'the company'}, spearheaded key initiatives and delivered measurable results: ${desc||'executing core responsibilities with excellence and precision'} — resulting in ${pick(['significant operational improvements','measurable efficiency gains','notable performance uplift','tangible business impact'])}.`,
+  (role,company,desc)=>`Demonstrated consistent high performance as ${role||'specialist'} at ${company||'the organization'} by exceeding targets and raising the bar: ${desc||'driving critical functions at the highest standard'}, leading to ${pick(['outstanding stakeholder satisfaction','recognized team achievements','sustained growth outcomes','cross-functional alignment'])}.`,
+  (role,company,desc)=>`Drove strategic outcomes and created lasting value as ${role||'professional'} at ${company||'the company'}: ${desc||'managed core responsibilities with exceptional precision and accountability'}, contributing directly to ${pick(['organizational goals','team performance benchmarks','revenue growth initiatives','operational excellence'])}.`,
+  (role,company,desc)=>`Leveraged deep expertise as ${role||'specialist'} at ${company||'the firm'} to ${desc||'deliver high-quality results across all core functions'} — consistently achieving above-target outcomes and building a strong track record of reliable, high-impact contributions recognized across the organization.`,
+  (role,company,desc)=>`As ${role||'professional'} at ${company||'the company'}, successfully led and executed multiple high-priority projects: ${desc||'delivering complex deliverables on time and within scope'} — earning recognition for ${pick(['exceptional problem-solving','cross-functional leadership','measurable efficiency improvements','consistent above-average performance'])}.`,
+  (role,company,desc)=>`Brought strategic thinking and executional rigor to the role of ${role||'specialist'} at ${company||'the organization'}: ${desc||'translating business objectives into actionable plans with measurable outcomes'} — ${pick(['exceeding KPIs quarter-over-quarter','reducing operational bottlenecks significantly','strengthening team capability and performance','driving sustainable process improvements'])}.`,
+];
+
+function generateSummary(cvData){
+  const low=cvData.low||'swasta';
+  const openers=SUMMARY_OPEN[low]||SUMMARY_OPEN.swasta;
+  const open=pick(openers)(cvData);
+  const mid=cvData.skills.length?pick(SUMMARY_MID)(cvData):'';
+  const close=pick(SUMMARY_CLOSE);
+  return [open,mid,close].filter(Boolean).join(' ');
+}
+function enhanceExp(exp,isEn){
+  const desc=(exp.desc||'').trim();
+  const enhancers=isEn?EXP_ENHANCERS_EN:EXP_ENHANCERS;
+  return pick(enhancers)(exp.role,exp.company,desc);
+}
+
+// ═══════════════════════════════════════════════════════════
+// GENERATE CV
+// ═══════════════════════════════════════════════════════════
+async function startGenerate(){
+  if(!selLow)return;
+  cvData=collectData();
+  currentDesign=CV_DESIGNS[Math.floor(Math.random()*CV_DESIGNS.length)];
+  goPage('p3');
+  document.getElementById('p3lbl').textContent='Langkah 3 dari 4 — Menyusun CV Anda...';
+  document.getElementById('aiWrap').style.display='block';
+  document.getElementById('cvWrap').style.display='none';
+  document.getElementById('lowLbl').textContent=LOW_META[selLow].lbl;
+
+  const steps=document.querySelectorAll('.ai-step');
+  const ics=document.querySelectorAll('.step-ic');
+  const delays=[500,450,550,480,520,400];
+  for(let i=0;i<steps.length;i++){
+    steps[i].classList.add('active');
+    ics[i].className='step-ic active';
+    ics[i].innerHTML='<div class="spinner"></div>';
+    await delay(delays[i]||500);
+    steps[i].classList.remove('active');
+    steps[i].classList.add('done');
+    ics[i].className='step-ic done';
+    ics[i].textContent='✓';
+  }
+
+  const isEn=selLow==='luar';
+  const summary=generateSummary(cvData);
+  const experiences=cvData.exps.map(e=>({
+    improved_desc:(e.company||e.role)?enhanceExp(e,isEn):(e.desc||'')
+  }));
+  const skill_highlights=pickN(cvData.skills,3);
+  aiResult={summary,experiences,skill_highlights};
+
+  renderCV();
+  document.getElementById('aiWrap').style.display='none';
+  document.getElementById('cvWrap').style.display='block';
+  document.getElementById('p3lbl').textContent='Langkah 3 dari 4 — Preview CV Anda';
+
+  const aiStatusEl=document.getElementById('aiStatusBadge');
+  if(aiStatusEl){
+    aiStatusEl.style.display='flex';
+    aiStatusEl.style.background='#d1fae5';
+    aiStatusEl.style.color='#065f46';
+    aiStatusEl.style.borderColor='#a7f3d0';
+    aiStatusEl.innerHTML='<svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;flex-shrink:0" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M7 10l2 2 4-4"/></svg> CV berhasil dibuat — desain & redaksi disesuaikan otomatis';
+  }
+  const badge=document.getElementById('cvBadge');
+  badge.textContent=LOW_META[selLow].lbl;
+  badge.style.background=LOW_META[selLow].badgeBg;
+  badge.style.color=LOW_META[selLow].badgeColor;
+  document.getElementById('finishSub').textContent=`CV untuk ${LOW_META[selLow].lbl} telah selesai — siap dikirim ke rekruter!`;
+}
+async function regenCV(){
+  const prevName=currentDesign.name;
+  let newDesign;
+  do{newDesign=CV_DESIGNS[Math.floor(Math.random()*CV_DESIGNS.length)];}
+  while(newDesign.name===prevName);
+  currentDesign=newDesign;
+  document.getElementById('cvWrap').style.display='none';
+  document.getElementById('aiWrap').style.display='block';
+  document.querySelectorAll('.step-ic').forEach((ic,i)=>{ic.className='step-ic';ic.textContent=i+1;});
+  document.querySelectorAll('.ai-step').forEach(s=>s.classList.remove('active','done'));
+  await startGenerate();
+}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER CV
+// ═══════════════════════════════════════════════════════════
+function renderCV(){
+  const d=cvData,res=aiResult,design=currentDesign;
+  const init=d.nama.split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase();
+  const photoEl=d.photo
+    ?`<img src="${d.photo}" alt="foto" style="width:60px;height:60px;border-radius:50%;object-fit:cover;border:2.5px solid rgba(255,255,255,.6);flex-shrink:0">`
+    :`<div style="width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:white;flex-shrink:0;font-family:Arial,sans-serif">${init}</div>`;
+  const accent=design.accentColor;
+  const BASE='font-family:Arial,Helvetica,sans-serif;';
+
+  function secTitle(txt,mt='14'){
+    if(design.secStyle==='pill'){
+      return `<div style="${BASE}font-size:10px;font-weight:700;color:${accent};background:${accent}22;padding:3px 10px;border-radius:20px;display:inline-block;margin-bottom:7px;margin-top:${mt}px;text-transform:uppercase;letter-spacing:.06em">${txt}</div><br>`;
+    }else if(design.secStyle==='tag'){
+      return `<div style="${BASE}font-size:10px;font-weight:700;color:white;background:${accent};padding:3px 10px;border-radius:4px;display:inline-block;margin-bottom:7px;margin-top:${mt}px;text-transform:uppercase;letter-spacing:.06em">${txt}</div><br>`;
+    }else{
+      return `<div style="${BASE}font-size:10px;font-weight:700;color:${accent};text-transform:uppercase;letter-spacing:.08em;border-bottom:2px solid ${accent};padding-bottom:3px;margin-bottom:8px;margin-top:${mt}px">${txt}</div>`;
+    }
+  }
+  const skillBars=d.skills.length
+    ?d.skills.slice(0,7).map((s,i)=>{const pct=65+((s.length*7+i*13)%30);return`<div style="margin-bottom:7px"><div style="${BASE}font-size:10px;color:#374151;margin-bottom:2px">${s}</div><div style="height:4px;background:#e5e7eb;border-radius:2px"><div style="height:100%;width:${pct}%;background:${accent};border-radius:2px"></div></div></div>`;}).join('')
+    :`<div style="${BASE}font-size:10px;color:#9ca3af;font-style:italic">Belum ada skill</div>`;
+  const langItems=d.langs.length
+    ?d.langs.map(l=>{const p=l.split('(');return`<div style="${BASE}font-size:10px;color:#374151;padding:3px 0;border-bottom:1px solid #f3f4f6;display:flex;justify-content:space-between"><span>${p[0].trim()}</span>${p[1]?`<span style="color:#9ca3af">${p[1].replace(')','').trim()}</span>`:''}</div>`;}).join('')
+    :'';
+  const expHTML=d.exps.filter(e=>e.company||e.role).length
+    ?d.exps.filter(e=>e.company||e.role).map((e,i)=>`<div style="margin-bottom:12px"><div style="${BASE}font-size:12px;font-weight:700;color:#111827;margin-bottom:2px">${e.role||'—'}</div><div style="${BASE}font-size:10px;color:#6b7280;margin-bottom:4px">${e.company||''}${(e.start||e.end)?' · '+(e.start||'')+(e.end?' – '+e.end:''):''}</div><div style="${BASE}font-size:10px;color:#374151;line-height:1.75">${res.experiences?.[i]?.improved_desc||e.desc||''}</div></div>`).join('')
+    :`<div style="${BASE}font-size:10px;color:#9ca3af;font-style:italic">Belum ada pengalaman kerja</div>`;
+  const eduHTML=d.edus.filter(e=>e.school).length
+    ?d.edus.filter(e=>e.school).map(e=>`<div style="margin-bottom:10px"><div style="${BASE}font-size:12px;font-weight:700;color:#111827;margin-bottom:2px">${e.school}</div><div style="${BASE}font-size:10px;color:#6b7280;margin-bottom:2px">${[e.degree,e.major].filter(Boolean).join(' — ')}</div><div style="${BASE}font-size:10px;color:#374151">${e.yearGpa}</div></div>`).join('')
+    :`<div style="${BASE}font-size:10px;color:#9ca3af;font-style:italic">Belum ada pendidikan</div>`;
+
+  let bodyHTML;
+  if(design.layout==='one-col'){
+    bodyHTML=`<div style="padding:18px 24px">${secTitle('Ringkasan Profesional','0')}<div style="${BASE}font-size:10px;color:#374151;line-height:1.8;margin-bottom:14px">${res.summary||''}</div>${secTitle('Pengalaman Kerja')}${expHTML}${secTitle('Pendidikan')}${eduHTML}${secTitle('Keahlian')}<div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px">${d.skills.length?d.skills.map(s=>`<span style="${BASE}font-size:10px;font-weight:600;background:${accent}20;color:${accent};padding:3px 10px;border-radius:20px;border:1px solid ${accent}40">${s}</span>`).join(''):`<span style="${BASE}font-size:10px;color:#9ca3af;font-style:italic">Belum ada skill</span>`}</div>${langItems?`${secTitle('Bahasa')}<div style="margin-bottom:10px">${langItems}</div>`:''}<div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;padding-top:10px;border-top:1px solid #e5e7eb">${d.email?`<span style="${BASE}font-size:10px;color:#6b7280">${d.email}</span>`:''} ${d.telp?`<span style="${BASE}font-size:10px;color:#6b7280">${d.telp}</span>`:''} ${d.kota?`<span style="${BASE}font-size:10px;color:#6b7280">${d.kota}</span>`:''}</div></div>`;
+  }else{
+    bodyHTML=`<div style="display:grid;grid-template-columns:1fr 160px;min-height:400px"><div style="padding:18px 20px;border-right:1px solid #e8eaed">${secTitle('Ringkasan Profesional','0')}<div style="${BASE}font-size:10px;color:#374151;line-height:1.8;margin-bottom:14px">${res.summary||''}</div>${secTitle('Pengalaman Kerja')}${expHTML}${secTitle('Pendidikan')}${eduHTML}</div><div style="padding:18px 14px;background:${design.sidebarBg}">${secTitle('Keahlian','0')}${skillBars}${langItems?`${secTitle('Bahasa')}<div style="margin-bottom:10px">${langItems}</div>`:''} ${secTitle('Kontak')}${d.kota?`<div style="${BASE}font-size:10px;color:#374151;margin-bottom:4px">${d.kota}</div>`:''}${d.email?`<div style="${BASE}font-size:10px;color:${accent};margin-bottom:4px;word-break:break-all">${d.email}</div>`:''}${d.telp?`<div style="${BASE}font-size:10px;color:#374151;margin-bottom:4px">${d.telp}</div>`:''}${d.linkedin?`<div style="${BASE}font-size:10px;color:${accent};word-break:break-all">${d.linkedin}</div>`:''}</div></div>`;
+  }
+
+  document.getElementById('cvDoc').innerHTML=`<div style="background:${design.headerBg};padding:24px 26px"><div style="display:flex;align-items:center;gap:16px">${photoEl}<div><div style="${BASE}font-size:${design.nameSize};font-weight:700;color:white;margin-bottom:3px;letter-spacing:-.2px">${d.nama}</div><div style="${BASE}font-size:12px;color:rgba(255,255,255,.8);margin-bottom:8px">${d.pos||d.exps[0]?.role||''} · ${LOW_META[d.low]?.lbl||''}</div><div style="display:flex;flex-wrap:wrap;gap:12px">${d.email?`<span style="${BASE}font-size:10px;color:rgba(255,255,255,.75)">${d.email}</span>`:''}${d.telp?`<span style="${BASE}font-size:10px;color:rgba(255,255,255,.75)">${d.telp}</span>`:''}${d.kota?`<span style="${BASE}font-size:10px;color:rgba(255,255,255,.75)">${d.kota}</span>`:''}</div></div></div></div>${bodyHTML}`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// DOWNLOAD PDF
+// ═══════════════════════════════════════════════════════════
+function downloadPDF(){
+  const el=document.getElementById('cvDoc');
+  if(!el||!aiResult.summary){alert('Generate CV dulu!');return;}
+  const nama=cvData.nama||'CV';
+  const low=LOW_META[selLow]?.lbl||'';
+  html2pdf().set({
+    margin:0,
+    filename:`CV_${nama.replace(/\s+/g,'_')}_${low.replace(/\//g,'-')}.pdf`,
+    image:{type:'jpeg',quality:.98},
+    html2canvas:{scale:2,useCORS:true,logging:false},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+  }).from(el).save();
+}
+
+// ═══════════════════════════════════════════════════════════
+// DATE PICKER — DIPERBAIKI: event.stopPropagation + data-val fix
+// ═══════════════════════════════════════════════════════════
+const BULAN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+let dpTarget=null, dpMode='', dpStep='bulan';
+let dpSelBulan=-1, dpSelTahun=0, dpYearStart=0;
+
+function openDP(evt, btn, mode){
+  // KRITIS: cegah event naik ke document (yang akan langsung close picker)
+  evt.stopPropagation();
+
+  // Tutup picker lain yang mungkin masih terbuka
+  closeAllDP();
+
+  dpTarget=btn;
+  dpMode=mode;
+  const nowYear=new Date().getFullYear();
+  const saved=btn.dataset.val||'';
+
+  if(mode==='tahun-saja'){
+    dpStep='tahun';
+    dpSelBulan=-1;
+    dpSelTahun=saved?parseInt(saved):0;
+    dpYearStart=(dpSelTahun||nowYear)-4;
+  }else{
+    dpStep='bulan';
+    if(saved && saved!=='Sekarang'){
+      const parts=saved.split(' ');
+      dpSelBulan=BULAN.indexOf(parts[0]);
+      dpSelTahun=parseInt(parts[1])||0;
+    }else{
+      dpSelBulan=-1;dpSelTahun=0;
+    }
+    dpYearStart=(dpSelTahun||nowYear)-4;
+  }
+  btn.classList.add('open');
+  renderDPDropdown();
+}
+
+function renderDPDropdown(){
+  removeDP();
+  const nowYear=new Date().getFullYear();
+  const nowMonth=new Date().getMonth();
+  let html='';
+
+  if(dpStep==='bulan'){
+    html=`<div class="dp-dropdown" id="dpDrop" onclick="event.stopPropagation()">
+      <div class="dp-header">
+        <button class="dp-nav" type="button" onclick="event.stopPropagation();dpNavYear(-1)">&#8249;</button>
+        <span class="dp-header-label" onclick="event.stopPropagation();dpGoYearView()" style="cursor:pointer;color:var(--blue)">
+          Pilih Bulan — <span id="dpYearLbl">${dpSelTahun||nowYear}</span> ▾
+        </span>
+        <button class="dp-nav" type="button" onclick="event.stopPropagation();dpNavYear(1)">&#8250;</button>
+      </div>
+      <div class="dp-months">
+        ${BULAN.map((b,i)=>`<button type="button" class="dp-month${dpSelBulan===i?' sel':''}${i===nowMonth&&(dpSelTahun||nowYear)===nowYear?' now':''}" onclick="event.stopPropagation();dpPickBulan(${i})">${b}</button>`).join('')}
+      </div>
+      ${dpMode==='bulan-tahun-sekarang'
+        ?`<div class="dp-footer"><button type="button" class="dp-sekarang" onclick="event.stopPropagation();dpPickSekarang()">Sekarang (masih bekerja)</button><button type="button" class="dp-clear" onclick="event.stopPropagation();dpClear()">Hapus</button></div>`
+        :`<div class="dp-footer"><button type="button" class="dp-sekarang" onclick="event.stopPropagation();dpClear()">Hapus Pilihan</button></div>`}
+    </div>`;
+  }else{
+    const years=Array.from({length:12},(_,i)=>dpYearStart+i);
+    html=`<div class="dp-dropdown" id="dpDrop" onclick="event.stopPropagation()">
+      <div class="dp-header">
+        <button class="dp-nav" type="button" onclick="event.stopPropagation();dpNavYearPage(-1)">&#8249;</button>
+        <span class="dp-header-label">
+          ${dpMode!=='tahun-saja'?`<span onclick="event.stopPropagation();dpGoMonthView()" style="cursor:pointer;color:var(--blue)">◂ Kembali ke bulan</span>`:'Pilih Tahun'}
+        </span>
+        <button class="dp-nav" type="button" onclick="event.stopPropagation();dpNavYearPage(1)">&#8250;</button>
+      </div>
+      <div class="dp-years">
+        ${years.map(y=>`<button type="button" class="dp-year${dpSelTahun===y?' sel':''}${y===nowYear?' now':''}" onclick="event.stopPropagation();dpPickTahun(${y})">${y}</button>`).join('')}
+      </div>
+      ${dpMode==='bulan-tahun-sekarang'
+        ?`<div class="dp-footer"><button type="button" class="dp-sekarang" onclick="event.stopPropagation();dpPickSekarang()">Sekarang (masih bekerja)</button><button type="button" class="dp-clear" onclick="event.stopPropagation();dpClear()">Hapus</button></div>`
+        :`<div class="dp-footer"><button type="button" class="dp-sekarang" onclick="event.stopPropagation();dpClear()">Hapus Pilihan</button></div>`}
+    </div>`;
+  }
+
+  const wrap=dpTarget.closest('.dp-wrap');
+  wrap.insertAdjacentHTML('beforeend',html);
+}
+
+function dpNavYear(dir){
+  dpSelTahun=(dpSelTahun||new Date().getFullYear())+dir;
+  dpYearStart=dpSelTahun-4;
+  renderDPDropdown();
+}
+function dpNavYearPage(dir){dpYearStart+=dir*12;renderDPDropdown();}
+function dpGoYearView(){dpStep='tahun';renderDPDropdown();}
+function dpGoMonthView(){dpStep='bulan';renderDPDropdown();}
+
+function dpPickBulan(idx){
+  dpSelBulan=idx;
+  if(!dpSelTahun){dpStep='tahun';renderDPDropdown();return;}
+  dpCommit(`${BULAN[idx]} ${dpSelTahun}`);
+}
+function dpPickTahun(y){
+  dpSelTahun=y;
+  dpYearStart=y-4;
+  if(dpMode==='tahun-saja'){dpCommit(`${y}`);return;}
+  dpStep='bulan';
+  renderDPDropdown();
+}
+function dpPickSekarang(){dpCommit('Sekarang');}
+function dpClear(){
+  if(!dpTarget)return;
+  dpTarget.dataset.val='';
+  const ph=dpMode==='tahun-saja'?'Pilih tahun':(dpMode==='bulan-tahun-sekarang'?'Pilih atau Sekarang':'Pilih bulan & tahun');
+  dpTarget.innerHTML=`<span class="dp-placeholder">${ph}</span>`;
+  dpTarget.classList.remove('open');
+  removeDP();
+  dpTarget=null;
+}
+function dpCommit(val){
+  if(!dpTarget)return;
+  // KRITIS: set data-val dengan benar agar collectData() bisa membacanya
+  dpTarget.dataset.val=val;
+  dpTarget.innerHTML=`<span class="dp-value">${val}</span>`;
+  dpTarget.classList.remove('open');
+  removeDP();
+  dpTarget=null;
+}
+function removeDP(){const d=document.getElementById('dpDrop');if(d)d.remove();}
+function closeAllDP(){
+  removeDP();
+  document.querySelectorAll('.dp-input.open').forEach(b=>b.classList.remove('open'));
+  dpTarget=null;
+}
+// Tutup picker saat klik di luar
+document.addEventListener('click',e=>{
+  if(dpTarget && !e.target.closest('.dp-wrap'))closeAllDP();
+});
+
+// ═══════════════════════════════════════════════════════════
+// SISTEM KODE AKSES
+// ═══════════════════════════════════════════════════════════
+function simpanKode(list){localStorage.setItem('cvcraft_kodes',JSON.stringify(list));}
+function muatKode(){try{return JSON.parse(localStorage.getItem('cvcraft_kodes')||'[]');}catch(e){return[];}}
+
+function generateKode(){
+  const nama=document.getElementById('adNama').value.trim()||'Pembeli';
+  const durasi=parseInt(document.getElementById('adDurasi').value);
+  const prefix=nama.replace(/\s+/g,'').toUpperCase().slice(0,3).padEnd(3,'X');
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const rand=Array.from({length:5},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+  const kode=prefix+rand;
+  const exp=durasi===9999?null:new Date(Date.now()+durasi*24*60*60*1000).toISOString();
+  const list=muatKode();
+  list.unshift({kode,nama,exp,dibuat:new Date().toISOString()});
+  simpanKode(list);
+  renderKodeList();
+  const baseUrl=window.location.href.split('#')[0].split('?')[0];
+  const link=`${baseUrl}#${kode}`;
+  const expStr=exp?`s/d ${new Date(exp).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}`:'Selamanya';
+  const pesan=`Halo ${nama}! 👋\n\nTerima kasih sudah berlangganan CVcraft.ai 🎉\n\nBerikut link akses Anda:\n${link}\n\nKode: *${kode}*\nMasa aktif: *${expStr}*\n\nCara pakai:\n1. Klik link di atas\n2. Masukkan kode: ${kode}\n3. Langsung bisa buat CV!\n\nSelamat menggunakan 😊`;
+  document.getElementById('waLinkVal').textContent=link;
+  document.getElementById('waMsg').textContent=pesan;
+  document.getElementById('waLinkBox').style.display='block';
+  document.getElementById('adNama').value='';
+  window._lastLink=link;
+  window._lastPesan=pesan;
+}
+function salinLink(){navigator.clipboard.writeText(window._lastLink||'').then(()=>alert('Link berhasil disalin!'));}
+function bukaWA(){window.open(`https://wa.me/?text=${encodeURIComponent(window._lastPesan||'')}`);}
+
+function renderKodeList(){
+  const list=muatKode();
+  document.getElementById('jmlKode').textContent=list.length;
+  if(!list.length){
+    document.getElementById('kodeList').innerHTML='<div style="text-align:center;padding:24px;font-size:13px;color:var(--g400);background:white;border-radius:12px;border:1px dashed var(--g200)">Belum ada kode. Generate kode di atas.</div>';
+    return;
+  }
+  const baseUrl=window.location.href.split('#')[0].split('?')[0];
+  document.getElementById('kodeList').innerHTML=list.map((k,i)=>{
+    const exp=k.exp?new Date(k.exp):null;
+    const aktif=!exp||exp>new Date();
+    const expStr=exp?exp.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'Selamanya';
+    return `<div class="code-row">
+      <div style="flex:1;min-width:0">
+        <div class="code-val">${k.kode}</div>
+        <div class="code-name">${k.nama}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="code-status ${aktif?'code-active':'code-expired'}">${aktif?'Aktif':'Kadaluarsa'}</div>
+        <div style="font-size:10px;color:var(--g400);margin-top:3px">${expStr}</div>
+      </div>
+      <div class="code-acts">
+        <button class="code-act-btn" onclick="salinSatuLink(${i})" title="Salin link">Salin</button>
+        <button class="code-act-btn code-act-del" onclick="hapusKode(${i})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function salinSatuLink(i){
+  const list=muatKode();
+  const baseUrl=window.location.href.split('#')[0].split('?')[0];
+  navigator.clipboard.writeText(`${baseUrl}#${list[i].kode}`).then(()=>alert(`Link untuk ${list[i].nama} berhasil disalin!`));
+}
+function hapusKode(i){
+  const list=muatKode();
+  if(!confirm(`Hapus kode ${list[i].kode} (${list[i].nama})?`))return;
+  list.splice(i,1);simpanKode(list);renderKodeList();
+}
+function hapusSemua(){
+  if(!confirm('Hapus SEMUA kode? Semua pembeli tidak bisa login!'))return;
+  simpanKode([]);renderKodeList();
+}
+function keluarAdmin(){
+  document.getElementById('adminScreen').style.display='none';
+  document.getElementById('lockScreen').style.display='block';
+}
+function masukAdmin(){
+  const pass=document.getElementById('adminPassInput').value;
+  const errEl=document.getElementById('adminLoginErr');
+  if(pass===getAdminPass()){
+    document.getElementById('lockScreen').style.display='none';
+    document.getElementById('adminPassInput').value='';
+    errEl.style.display='none';
+    document.getElementById('adminScreen').style.display='block';
+    renderKodeList();
+  }else{
+    errEl.style.display='block';
+  }
+}
+function gantiPassword(){
+  const lama=document.getElementById('inputPassLama').value;
+  const baru=document.getElementById('inputPassBaru').value.trim();
+  const konfirm=document.getElementById('inputPassConfirm').value.trim();
+  const status=document.getElementById('passStatus');
+  if(lama!==getAdminPass()){showStatus(status,'Password lama salah!','red');return;}
+  if(baru.length<6){showStatus(status,'Password baru minimal 6 karakter','red');return;}
+  if(baru!==konfirm){showStatus(status,'Ulangi password tidak cocok!','red');return;}
+  localStorage.setItem('cvcraft_admin_pass',baru);
+  document.getElementById('inputPassLama').value='';
+  document.getElementById('inputPassBaru').value='';
+  document.getElementById('inputPassConfirm').value='';
+  showStatus(status,'✓ Password berhasil diganti!','green');
+}
+function showStatus(el,msg,type){
+  el.style.display='block';
+  el.style.color=type==='green'?'#065f46':'#991b1b';
+  el.style.background=type==='green'?'#d1fae5':'#fee2e2';
+  el.style.padding='8px 12px';
+  el.style.borderRadius='8px';
+  el.style.border=type==='green'?'1px solid #a7f3d0':'1px solid #fecaca';
+  el.textContent=msg;
+  setTimeout(()=>{el.style.display='none';},4000);
+}
+
+// ═══════════════════════════════════════════════════════════
+// VALIDASI KODE & CEK HASH
+// ═══════════════════════════════════════════════════════════
+function cekKode(){
+  const input=document.getElementById('lockInput').value.trim().toUpperCase();
+  const errEl=document.getElementById('lockErr');
+  errEl.style.display='none';
+  if(!input){errEl.textContent='Masukkan kode akses Anda.';errEl.style.display='block';return;}
+  if(input===getAdminPass()){
+    document.getElementById('lockScreen').style.display='none';
+    document.getElementById('adminScreen').style.display='block';
+    renderKodeList();return;
+  }
+  const list=muatKode();
+  const found=list.find(k=>k.kode===input);
+  if(!found){errEl.textContent='Kode tidak valid. Hubungi admin.';errEl.style.display='block';return;}
+  if(found.exp&&new Date(found.exp)<new Date()){
+    errEl.textContent='Kode sudah kadaluarsa. Hubungi admin untuk perpanjang.';errEl.style.display='block';return;
+  }
+  bukaAplikasi();
+}
+function bukaAplikasi(){
+  document.getElementById('lockScreen').style.display='none';
+  document.getElementById('adminScreen').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT — Untuk development/demo, langsung tampilkan halaman utama
+// Jika ingin aktifkan lock screen, ganti bukaAplikasi() di bawah
+// dengan document.getElementById('lockScreen').style.display='block';
+// ═══════════════════════════════════════════════════════════
+renderTags();
+
+(function init(){
+  const hash=window.location.hash.slice(1).toUpperCase();
+
+  // Jika tidak ada hash sama sekali — tampilkan halaman utama langsung (mode demo)
+  // Ubah baris ini ke lockScreen jika sudah production:
+  if(!hash){
+    bukaAplikasi(); // BUKA LANGSUNG — ubah ke lockScreen jika production
+    return;
+  }
+
+  if(hash===getAdminPass()){
+    document.getElementById('lockScreen').style.display='none';
+    document.getElementById('adminScreen').style.display='block';
+    renderKodeList();return;
+  }
+
+  // Cek apakah hash adalah password admin (mode: domain.com#ADMIN2026)
+  const list=muatKode();
+  const found=list.find(k=>k.kode===hash);
+  if(found&&(!found.exp||new Date(found.exp)>new Date())){
+    bukaAplikasi();
+  }else{
+    // Hash tidak valid — tampilkan lock screen
+    document.getElementById('lockScreen').style.display='block';
+    if(found&&found.exp&&new Date(found.exp)<new Date()){
+      const errEl=document.getElementById('lockErr');
+      errEl.textContent='Link sudah kadaluarsa. Hubungi admin untuk perpanjang.';
+      errEl.style.display='block';
+    }
+  }
+})();
+</script>
+</body>
+</html>
